@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ishikawa Táctico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE an operations console: dark, calm, every word earns its place; detail lives in hover and click
+   IDEA a security-ops root-cause console (incident flow, severity, live feed) applied to the CMOE after the 1-dic rains
+   PICTURE the glowing fishbone up top; in results a cause → problem → consequence flow coloured by severity
+   COLOUR near-black ground with an ember glow; ember #3d9bff for what matters, cyan #ffc857 for "you", severity red/amber/green
+   TYPE Space Grotesk 600/700 + Inter; JetBrains Mono only for folios and codes
+   LAYOUT left rail (progress ring + steps) and a main column; phone: rail turns into a top bar */
+:root{color-scheme:dark;--bg:#0b1220;--pn:#121b2e;--pn2:#18233a;--line:#26334f;--line2:#374868;--ink:#eef3fb;--mute:#b0bdd4;--dim:#8493b0;--em:#3d9bff;--em2:#86c2ff;--you:#ffc857;--hi:#ff6370;--md:#ffb547;--lo:#41d69a;--info:#b49bff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{font-variant-numeric:tabular-nums;background:radial-gradient(900px 520px at 88% -8%,rgba(61,155,255,.20),transparent 62%),radial-gradient(700px 500px at -10% 110%,rgba(255,200,87,.07),transparent 60%),var(--bg);color:var(--ink);font:15px/1.5 IBM Plex Sans,system-ui,sans-serif;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1px);background-size:22px 22px;mask-image:linear-gradient(180deg,#000,transparent 85%)}
+h1,h2,h3{font-family:"IBM Plex Sans",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit}
+.mono{font-family:"IBM Plex Sans",sans-serif;font-size:13px}
+.app{position:relative;display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100%}
+/* rail */
+.rail{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:18px;padding:22px 16px;border-right:1px solid var(--line);background:rgba(11,18,32,.72);backdrop-filter:blur(8px)}
+.logo{display:flex;align-items:center;gap:10px;font:700 15px "IBM Plex Sans",sans-serif;letter-spacing:.02em}
+.logo svg{flex:none}
+.ring{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--pn)}
+.ring svg{flex:none}
+.ring b{display:block;font:700 18px "IBM Plex Sans",sans-serif}
+.ring span{font-size:13px;color:var(--mute)}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav a{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;color:var(--mute);text-decoration:none;font-weight:500;min-height:44px}
+.nav a:hover{background:var(--pn2);color:var(--ink)}
+.nav a i{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;border:1px solid var(--line2);font:600 12px "IBM Plex Sans",sans-serif;font-style:normal;flex:none}
+.nav a.ok i{background:var(--lo);border-color:var(--lo);color:#052016}
+.nav a[aria-current=page]{background:linear-gradient(90deg,rgba(61,155,255,.18),rgba(61,155,255,.04));color:var(--ink);box-shadow:inset 2px 0 0 var(--em)}
+.nav a[aria-current=page] i{border-color:var(--em);color:var(--em)}
+.nav small{margin-left:auto;font-size:12px;color:var(--dim)}
+.foot{margin-top:auto;font-size:13px;color:var(--mute);display:grid;gap:6px}
+.live{display:inline-flex;align-items:center;gap:8px}
+.pulse{width:8px;height:8px;border-radius:50%;background:var(--lo);box-shadow:0 0 0 0 rgba(61,220,151,.6)}
+/* main */
+.main{padding:22px clamp(16px,2.6vw,32px) 48px;display:grid;gap:16px;align-content:start}
+.bar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.bar h1{font-size:clamp(22px,2.6vw,30px)}
+.bar .ev{color:var(--mute);font-size:13px;margin-top:4px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--pn)}
+.seg button{border:0;background:none;color:var(--mute);padding:7px 11px;border-radius:7px;cursor:pointer;font-size:13px;font-weight:500;min-height:36px}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--pn2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
+.pn{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012));border:1px solid var(--line);border-radius:14px}
+.hd{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:14px 16px 0}
+.hd h2,.hd h3{font-size:17px}
+.i{width:22px;height:22px;border-radius:50%;border:1px solid var(--line2);background:none;color:var(--mute);font:600 12px IBM Plex Sans,sans-serif;cursor:help;flex:none;display:inline-grid;place-items:center}
+.i:hover,.i:focus-visible{color:var(--ink);border-color:var(--mute)}
+:focus-visible{outline:2px solid var(--em);outline-offset:2px}
+/* fishbone */
+.board{display:grid;grid-template-columns:minmax(0,1fr) 290px}
+.fig{position:relative;height:540px}
+.bone .card{transition:fill .15s,stroke .15s}
+.bone:hover .card{fill:#1f2c47;stroke:#86c2ff}
+.rib{cursor:help}.rib:hover circle{stroke:#eef3fb;stroke-width:2}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ex{border:1px solid var(--line2);background:none;color:var(--mute);border-radius:20px;padding:5px 11px;font-size:13px;cursor:pointer;min-height:32px;flex:none}
+.ex:hover{color:var(--ink);border-color:var(--em)}
+.tree{display:none;position:relative;padding:14px 16px;overflow-x:auto}
+.tgrid{position:relative;display:grid;grid-template-columns:112px minmax(150px,1fr) minmax(180px,1.4fr) minmax(128px,.9fr);gap:22px;min-width:650px;align-items:center}
+.tgrid>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.col{display:flex;flex-direction:column;gap:6px;position:relative;z-index:1}
+.col h4{margin:0 0 4px;font:600 13px "IBM Plex Sans",sans-serif;color:var(--mute)}
+.nd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;text-align:left;border:1px solid var(--line);background:var(--pn);border-radius:9px;padding:7px 10px;font-size:13px;line-height:1.3;cursor:pointer;color:var(--ink)}
+.nd:hover{border-color:var(--line2);background:var(--pn2)}
+.nd[aria-pressed=true]{border-color:var(--em);background:#142a4a;box-shadow:0 0 18px -6px rgba(61,155,255,.8)}
+.nd b{font-variant-numeric:tabular-nums}
+.nd .mt{height:3px}
+.nd.root{cursor:default;border-color:var(--em);padding:14px}
+.nd.root b{grid-column:1/-1;font:700 30px "IBM Plex Sans",sans-serif;color:var(--em2)}
+.gd h4{margin:18px 0 6px;font:600 15px "IBM Plex Sans",sans-serif;color:var(--em2)}
+.gd p{margin:0;color:var(--ink)}
+.lv{display:grid;gap:6px;margin-top:8px}
+.lv div{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px}
+
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:500 13px IBM Plex Sans,sans-serif;fill:var(--ink)}
+.bone{cursor:pointer}
+.bone:hover .bl{stroke-opacity:1}
+.glow{filter:drop-shadow(0 0 6px rgba(61,155,255,.55))}
+.detail{border-left:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:20px;border:1px solid var(--line2);color:var(--mute);width:max-content}
+.chip.t{color:var(--info);border-color:rgba(180,155,255,.4)}.chip.e{color:var(--em2);border-color:rgba(134,194,255,.4)}
+.detail h3{font-size:19px}
+.kn{font:700 44px/1 "IBM Plex Sans",sans-serif}
+.kn small{font:500 14px IBM Plex Sans,sans-serif;color:var(--mute);margin-left:6px}
+.sub{display:grid;gap:8px}
+.sb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;font-size:13px;color:var(--mute);cursor:default}
+.sb b{color:var(--ink);font-weight:600}
+.mt{grid-column:1/-1;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+.mt span{display:block;height:100%;background:linear-gradient(90deg,var(--em),var(--em2))}
+.list{display:none;padding:8px 0}
+.lr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;width:100%;padding:10px 16px;border:0;background:none;text-align:left;cursor:pointer;border-top:1px solid var(--line)}
+.lr .mt span{background:var(--dim)}.lr.t3 .mt span{background:linear-gradient(90deg,var(--em),var(--em2))}
+.lr.me b::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--you);margin-left:6px}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;padding:0 16px 14px;font-size:13px;color:var(--mute)}
+.key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+/* steps */
+.view{display:none}.view.on{display:grid;gap:16px}
+.st{padding:20px}
+.st h2{font-size:clamp(20px,2.4vw,26px);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lab{font-size:13px;color:var(--mute);margin:18px 0 8px;display:flex;align-items:center;gap:8px}
+.lab em{color:var(--em);font-style:normal}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.cd{position:relative}
+.cd input{position:absolute;opacity:0;pointer-events:none}
+.cd span{display:flex;flex-direction:column;gap:8px;min-height:84px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--pn);cursor:pointer;font-weight:600;transition:border-color .15s,background .15s}
+.cd span:hover{border-color:var(--line2);background:var(--pn2)}
+.cd svg{color:var(--mute)}
+.cd input:checked+span{border-color:var(--em);background:linear-gradient(180deg,rgba(61,155,255,.16),rgba(61,155,255,.04));box-shadow:0 0 0 1px var(--em),0 0 24px -6px rgba(61,155,255,.6)}
+.cd input:checked+span svg{color:var(--em)}
+.cd input:focus-visible+span{outline:2px solid var(--em);outline-offset:2px}
+.cards.sm span{min-height:44px;flex-direction:row;align-items:center;padding:10px 14px}
+.trio{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.trio button{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--pn);border-radius:20px;padding:7px 12px;font-size:13px;color:var(--mute);cursor:help;min-height:36px}
+.trio button:hover{color:var(--ink);border-color:var(--line2)}
+.go{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:20px}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:10px;padding:11px 18px;min-height:44px;cursor:pointer;border:1px solid var(--line2);background:var(--pn2);color:var(--ink);text-decoration:none;font-weight:600}
+.btn:hover{border-color:var(--mute)}
+.btn.p{background:var(--em);border-color:var(--em);color:#04101f;box-shadow:0 6px 24px -8px rgba(61,155,255,.8)}
+.btn.p:hover{background:var(--em2)}
+.hint{font-size:13px;color:var(--mute)}
+select,input[type=text],input[type=time],textarea{width:100%;font:16px IBM Plex Sans,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line2);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{min-height:76px;resize:vertical}
+::placeholder{color:var(--dim)}
+.fams{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.fam{position:relative;display:flex;flex-direction:column;gap:10px;text-align:left;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--pn);cursor:pointer;min-height:112px}
+.fam:hover{border-color:var(--line2);background:var(--pn2);transform:translateY(-1px)}
+.fam .n{font:600 12px "IBM Plex Sans",sans-serif;color:var(--dim)}
+.fam b{font:600 15px/1.2 "IBM Plex Sans",sans-serif}
+.fam .c{margin-top:auto;font-size:12px;color:var(--dim)}
+.fam.has{border-color:rgba(255,200,87,.6);box-shadow:0 0 22px -8px rgba(255,200,87,.7)}
+.fam.has .c{color:var(--you);font-weight:600}
+.fam.skip{opacity:.55}
+.none{display:inline-flex;align-items:center;gap:10px;border:1px dashed var(--line2);border-radius:10px;padding:9px 14px;cursor:pointer;font-size:14px;color:var(--mute)}
+.none input{accent-color:var(--lo);width:18px;height:18px}
+/* drawer */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(3px);display:none;z-index:20}
+.ov.on{display:block}
+.drw{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:#0f1727;border-left:1px solid var(--line2);z-index:21;transform:translateX(100%);transition:transform .25s ease;display:flex;flex-direction:column}
+.drw.on{transform:none}
+.drw header{padding:20px;border-bottom:1px solid var(--line)}
+.drw header h3{font-size:22px;margin:6px 0 4px}
+.drw .body{overflow:auto;padding:8px 20px 20px;flex:1}
+.it{display:flex;gap:12px;align-items:flex-start;padding:12px;margin-top:8px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:15px;background:var(--pn)}
+.it:hover{border-color:var(--line2)}
+.it input{appearance:none;flex:none;width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line2);margin:1px 0 0;display:grid;place-items:center}
+.it input:checked{background:var(--you);border-color:var(--you)}
+.it input:checked::after{content:"";width:9px;height:5px;border:2px solid #241800;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.it:has(input:checked){border-color:rgba(255,200,87,.6);background:rgba(255,200,87,.06)}
+.xs{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.xs label{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:20px;padding:7px 11px;cursor:pointer}
+.xs input{accent-color:var(--mute)}
+.drw footer{padding:14px 20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+details.mr{border:1px dashed var(--line2);border-radius:10px;padding:0 14px;margin-top:12px}
+details.mr summary{cursor:pointer;padding:12px 0;color:var(--mute);font-weight:500}
+details.mr[open]{padding-bottom:14px}
+.q{font-size:14px;margin:14px 0 6px}
+.err{color:var(--hi);font-size:14px}
+/* results */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kp{padding:16px;cursor:help}
+.kp span{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.kp b{display:block;font:700 clamp(28px,3.2vw,40px)/1.05 "IBM Plex Sans",sans-serif;margin-top:6px}
+.kp small{font-size:13px;color:var(--mute)}
+.kp.hero1{background:linear-gradient(135deg,rgba(61,155,255,.22),rgba(61,155,255,.03) 60%);border-color:rgba(61,155,255,.5)}
+.kp.hero1 b{color:var(--em2)}
+.you{display:none;padding:12px 16px;border-color:rgba(255,200,87,.5);background:rgba(255,200,87,.07);font-size:14px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}
+.grid2b{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.cb{padding:4px 16px 16px}
+.sk{position:relative;height:420px}
+.sk>svg,.mf>svg{position:absolute;inset:0;width:100%;height:100%}
+.lk{cursor:pointer;transition:fill-opacity .15s}
+.par{display:grid;gap:7px}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:3px 10px;font-size:13px;cursor:default}
+.pr .t{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr.in .t{color:var(--ink)}
+.pr .v{text-align:right;font-variant-numeric:tabular-nums}
+.pr .br{grid-column:1/-1;height:6px;border-radius:3px;background:var(--line)}
+.pr .br span{display:block;height:100%;border-radius:3px;background:var(--dim)}
+.pr.in .br span{background:linear-gradient(90deg,var(--em),var(--em2))}
+.pr.me .t::before{content:"● ";color:var(--you)}
+.cut{font-size:12px;color:var(--em2);border-top:1px dashed var(--em);padding-top:3px;margin:2px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:separate;border-spacing:3px;width:100%;font-size:13px}
+th{font-weight:500;color:var(--mute);text-align:center;padding:4px;white-space:nowrap}
+th:first-child{text-align:left}
+td{padding:0}
+td.f{color:var(--mute);white-space:nowrap;padding-right:8px;max-width:190px;overflow:hidden;text-overflow:ellipsis}
+td.c{height:34px;min-width:56px;border-radius:6px;text-align:center;font-variant-numeric:tabular-nums;cursor:default;font-weight:600}
+td.c.hi{box-shadow:inset 0 0 0 2px var(--em)}
+.db{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px;align-items:center;font-size:13px;padding:6px 0;border-bottom:1px solid var(--line);cursor:default}
+.db span{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr{position:relative;height:18px}
+.tr::before{content:"";position:absolute;left:0;right:0;top:8px;border-top:1px solid var(--line2)}
+.tr .ln{position:absolute;top:7px;height:3px;background:linear-gradient(90deg,var(--info),var(--em))}
+.tr .d{position:absolute;top:3px;width:12px;height:12px;margin-left:-6px;border-radius:50%}
+.d.f{background:var(--bg);border:2px solid var(--info)}.d.s{background:var(--em)}
+.mx{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px}
+.mf{position:relative;height:300px}
+.rk{list-style:none;margin:0;padding:0;font-size:13px;display:grid;gap:4px}
+.rk li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 8px;border-radius:8px;background:var(--pn);cursor:default}
+.rk .id{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font:600 12px "IBM Plex Sans",sans-serif;background:var(--line)}
+.rk li:nth-child(-n+3) .id{background:var(--em);color:#04101f}
+.rk b{font-variant-numeric:tabular-nums}
+.path{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:4px 16px 16px}
+.ph{padding:12px;border:1px solid var(--line);border-radius:10px;cursor:help;font:600 14px "IBM Plex Sans",sans-serif;display:flex;align-items:center;gap:8px}
+.ph.now{border-color:var(--em);box-shadow:0 0 20px -8px rgba(61,155,255,.8)}
+.ph i{font-style:normal;font:600 12px "IBM Plex Sans",sans-serif;color:var(--dim)}
+.ph.now i{color:var(--em)}
+.note{font-size:13px;color:var(--dim);padding:0 2px}
+/* tooltip */
+#tip{position:fixed;z-index:40;max-width:300px;padding:10px 12px;border-radius:10px;background:#1c2842;border:1px solid var(--line2);box-shadow:0 12px 30px rgba(0,0,0,.5);font-size:13px;line-height:1.45;white-space:pre-line;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s}
+#tip.on{opacity:1;transform:none}
+#tip b{color:var(--em2)}
+@media(prefers-reduced-motion:no-preference){.flow{animation:fl 1.6s linear infinite}@keyframes fl{to{stroke-dashoffset:-42}}.pulse{animation:pl 2s infinite}@keyframes pl{70%{box-shadow:0 0 0 8px rgba(61,220,151,0)}100%{box-shadow:0 0 0 0 rgba(61,220,151,0)}}.mt span,.pr .br span{transition:width .5s ease}}
+.vh{padding:24px;display:flex;flex-wrap:wrap;gap:12px 32px;align-items:center}
+.vh b{font:700 clamp(56px,9vw,92px)/1 "IBM Plex Sans",sans-serif;color:var(--em2)}
+.vh h2{font-size:clamp(20px,2.6vw,28px)}
+.vd{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.top3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.tp{padding:18px}.tp i{font-style:normal;font-weight:700;color:var(--em2)}
+.tp h3{font-size:19px;margin:6px 0 12px;min-height:2.2em}
+.tp strong{font-size:34px}.tp small{color:var(--mute);font-size:14px;margin-left:6px}
+.vb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:11px 18px;border-top:1px solid var(--line)}
+.vb .mt{height:8px}.vb.me span:first-child::before{content:"● ";color:var(--you)}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:0;overflow:hidden}
+.hero .tx{padding:clamp(20px,3vw,34px)}.hero h2{font-size:clamp(24px,3vw,36px);margin-bottom:12px}
+.hero p{margin:0 0 18px;color:var(--mute);font-size:16px;max-width:52ch}
+.hero>svg{width:100%;height:100%;min-height:230px}
+.how3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.how3 figure{margin:0;padding:16px;text-align:center}.how3 svg{width:100%;max-width:230px;height:110px}
+.how3 b{display:block;margin:8px 0 2px;font-size:17px}.how3 span{color:var(--mute);font-size:14px}
+.qrp{display:flex;flex-wrap:wrap;gap:22px;align-items:center;padding:20px}
+#qr{background:#fff;padding:12px;border-radius:10px;width:204px;min-height:204px;color:#0b1220;display:grid;place-items:center;font-size:13px;text-align:center}
+.qrp .big{font:700 56px/1 "IBM Plex Sans",sans-serif;color:var(--em2)}
+.common{border-left:3px solid var(--em);padding:10px 14px;background:var(--pn2);border-radius:0 8px 8px 0;margin:12px 0}
+.pic{width:100%;height:auto;max-height:200px;background:var(--pn);border:1px solid var(--line);border-radius:12px}
+.say{border-left:3px solid var(--em);background:var(--pn2);padding:12px 14px;border-radius:0 8px 8px 0;font-size:18px;line-height:1.45}
+.otro{margin-top:10px}
+@media(max-width:760px){.hero,.how3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1100px){.board{grid-template-columns:minmax(0,1fr)}.detail{border-left:0;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 18px}.detail .sub{grid-column:2;grid-row:1/span 4}.grid2,.grid2b,.mx{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.rail{position:sticky;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 16px;border-right:0;border-bottom:1px solid var(--line);z-index:10}.ring{padding:6px 10px}.ring span,.foot{display:none}.nav{flex-direction:row;overflow-x:auto;width:100%}.nav a{flex:none;padding:8px 10px}.nav small{display:none}}
+@media(max-width:600px){.fig{display:none}.list{display:block}.detail{display:flex}.path{grid-template-columns:repeat(2,minmax(0,1fr))}.sk{height:360px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="rail">
+  <div class="logo"><svg width="26" height="26" viewBox="0 0 26 26"><path d="M2 13h17" stroke="#3d9bff" stroke-width="2.5" stroke-linecap="round"/><path d="M6 13 3 6M11 13 8 6M6 13 3 20M11 13 8 20M16 13l-3-7M16 13l-3 7" stroke="#eef3fb" stroke-width="1.6" stroke-linecap="round"/><path d="M19 8l5 5-5 5z" fill="#3d9bff"/></svg>ISHIKAWA · CMOE</div>
+  <div class="ring" data-tip="Tu avance. Completar los 3 pasos toma unos 5 minutos."><svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="#26334f" stroke-width="5"/><circle id="ringArc" cx="22" cy="22" r="18" fill="none" stroke="#3d9bff" stroke-width="5" stroke-linecap="round" stroke-dasharray="113" stroke-dashoffset="113" transform="rotate(-90 22 22)" style="transition:stroke-dashoffset .5s"/></svg><div><b id="ringPct">0 %</b><span>tu avance</span></div></div>
+  <nav class="nav" id="nav">
+    <a href="#inicio"><i>1</i>Inicio</a>
+    <a href="#contexto"><i>2</i>Tus datos</a>
+    <a href="#causas"><i>3</i>Problemas</a>
+    <a href="#evidencia"><i>4</i>Un ejemplo</a>
+    <a href="#tablero"><i>5</i>Resultados</a>
+  </nav>
+  <div class="foot">
+    <span class="live"><span class="pulse"></span><b id="nResp">0</b>&nbsp;respuestas</span>
+    <span>Folio <span class="mono" id="folio"></span></span>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="bar">
+    <div><h1>Lluvias del 1 de diciembre · Tijuana</h1><div class="ev">Análisis de causas de la respuesta</div></div>
+    <div class="pills" id="pills">
+      <div class="seg" id="fLens" role="group" aria-label="Quién lo vio"><button data-v="todo" aria-pressed="true">Todos</button><button data-v="tac" aria-pressed="false" data-tip="Operativo y mando medio">Campo</button><button data-v="est" aria-pressed="false" data-tip="Directivos y Consejo Municipal">Dirección</button></div>
+      <div class="seg" id="fDep" role="group" aria-label="Dependencia"></div>
+    </div>
+  </div>
+
+  <section class="pn board" aria-label="Diagrama de Ishikawa">
+    <div>
+      <div class="hd"><h2>Mapa de causas</h2><div class="tools"><div class="seg" id="fMap" role="group" aria-label="Tipo de mapa"><button data-v="fish" aria-pressed="true">Espina</button><button data-v="tree" aria-pressed="false">Árbol</button></div><button class="ex" data-guide="fish" id="exMap">Cómo explicarlo</button></div></div>
+      <div class="fig"><svg id="fish" role="img" aria-label="Diagrama de espina de pescado"></svg></div>
+      <div class="list" id="list"></div>
+      <div class="tree" id="tree"></div>
+      <div class="key" id="fkey"><span><i style="background:var(--em)"></i>Las 3 más señaladas</span><span><i style="background:var(--dim)"></i>Resto</span><span><i style="background:var(--you)"></i>Lo que tú marcaste</span><span>Puntos sobre la espina: sus 3 problemas más marcados</span></div>
+    </div>
+    <aside class="detail" id="detail" aria-live="polite"></aside>
+  </section>
+
+  <section class="view" id="v-inicio">
+    <div class="pn hero"><div class="tx"><h2>Respuesta a las lluvias del 1 de diciembre de 2026 en Tijuana</h2>
+      <p>Queremos saber qué problemas observaste, para mejorar la respuesta en la próxima lluvia. No buscamos culpables.</p>
+      <p>Para personal operativo, mandos medios, directivos de dependencias y funcionarios del Consejo Municipal de Protección Civil.</p>
+      <a class="btn p" href="#contexto">Empezar →</a></div><svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Dibujo: lluvia sobre la ciudad, una calle inundada y un vehículo de emergencia">
+<rect width="400" height="260" fill="#0f1a30"/><g stroke="#6fb2ff" stroke-width="2" stroke-linecap="round" opacity=".55"><path d="M20 18l-6 16" /><path d="M67 47l-6 16" /><path d="M114 76l-6 16" /><path d="M161 105l-6 16" /><path d="M208 44l-6 16" /><path d="M255 73l-6 16" /><path d="M302 102l-6 16" /><path d="M349 41l-6 16" /><path d="M396 70l-6 16" /><path d="M63 99l-6 16" /><path d="M110 38l-6 16" /><path d="M157 67l-6 16" /><path d="M204 96l-6 16" /><path d="M251 35l-6 16" /><path d="M298 64l-6 16" /><path d="M345 93l-6 16" /><path d="M392 32l-6 16" /><path d="M59 61l-6 16" /><path d="M106 90l-6 16" /><path d="M153 29l-6 16" /><path d="M200 58l-6 16" /><path d="M247 87l-6 16" /><path d="M294 26l-6 16" /><path d="M341 55l-6 16" /><path d="M388 84l-6 16" /><path d="M55 23l-6 16" /><path d="M102 52l-6 16" /><path d="M149 81l-6 16" /><path d="M196 20l-6 16" /><path d="M243 49l-6 16" /></g>
+<g fill="#22304d"><path d="M0 190 60 120 130 170 200 105 290 175 345 130 400 165V260H0Z"/></g>
+<g fill="#2e416a"><rect x="40" y="140" width="38" height="60"/><rect x="88" y="120" width="30" height="80"/><rect x="290" y="132" width="44" height="68"/></g>
+<g fill="#ffc857"><rect x="48" y="150" width="7" height="8"/><rect x="62" y="166" width="7" height="8"/><rect x="98" y="134" width="7" height="8"/><rect x="302" y="146" width="8" height="9"/></g>
+<path d="M0 206q25-9 50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0V260H0Z" fill="#2f6fc4"/>
+<g transform="translate(160 164)"><rect width="76" height="38" rx="6" fill="#eef3fb"/><path d="M76 10h18l12 14v14H76Z" fill="#eef3fb"/><rect x="82" y="14" width="13" height="9" fill="#2f6fc4"/><rect x="8" y="16" width="60" height="7" fill="#ff6370"/><rect x="30" y="-7" width="18" height="7" rx="2" fill="#ff6370"/><circle cx="22" cy="40" r="9" fill="#0b1220"/><circle cx="84" cy="40" r="9" fill="#0b1220"/></g>
+<path d="M0 218q25-9 50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0V260H0Z" fill="#3d9bff" opacity=".75"/></svg></div>
+    <div class="how3">
+      <figure class="pn"><svg viewBox="0 0 220 110"><g fill="none" stroke="#eef3fb" stroke-width="2.5" stroke-linecap="round"><rect x="66" y="8" width="88" height="94" rx="8"/><path d="M80 34h8M80 56h8M80 78h8"/><path d="M100 34h40M100 56h40M100 78h28" stroke="#52638a"/></g><path d="M78 33l5 5 9-11M78 55l5 5 9-11" fill="none" stroke="#ffc857" stroke-width="3.5"/></svg><b>1. Marca</b><span>Los problemas que viste en tu área.</span></figure>
+      <figure class="pn"><svg viewBox="0 0 220 110"><path d="M14 55h150" stroke="#3d9bff" stroke-width="6" stroke-linecap="round"/><path d="M40 14 62 55 40 96M82 14l22 41-22 41M124 14l22 41-22 41" fill="none" stroke="#86c2ff" stroke-width="3" stroke-linecap="round"/><path d="M164 32 208 55 164 78Z" fill="#3d9bff"/></svg><b>2. Se ordenan</b><span>Como las espinas de un pescado. Eso es un Ishikawa.</span></figure>
+      <figure class="pn"><svg viewBox="0 0 220 110"><rect x="30" y="14" width="150" height="18" rx="4" fill="#3d9bff"/><rect x="30" y="44" width="105" height="18" rx="4" fill="#52638a"/><rect x="30" y="74" width="62" height="18" rx="4" fill="#52638a"/><path d="M194 6v34l-10-7M194 40l9-7" fill="none" stroke="#ffc857" stroke-width="3"/></svg><b>3. Se decide</b><span>Qué revisar primero entre todas las dependencias.</span></figure>
+    </div>
+    <div class="pn qrp"><div id="qr">El código QR aparece al publicar en Apps Script</div><div><h3>Escanea para responder desde tu celular</h3><div class="big" id="nQr">0</div><div class="hint">respuestas recibidas</div><p class="hint" id="qrUrl" style="overflow-wrap:anywhere;max-width:44ch"></p></div></div>
+  </section>
+
+  <!-- 1 -->
+  <section class="view" id="v-contexto"><div class="pn st">
+    <h2>Datos de identificación</h2>
+    <div class="lab">¿En qué dependencia participa? <em>*</em></div><div class="cards sm" id="depOpts"></div>
+    <div id="mesaBox" hidden><div class="lab">Mesa del CMOE</div><select id="mesa" aria-label="Mesa del CMOE"></select></div>
+    <div id="otraBox" hidden><div class="lab">¿Cuál?</div><input type="text" id="otra" aria-label="Otra dependencia"></div>
+    <div class="lab">¿Cuál es su nivel de responsabilidad? <em>*</em></div><div class="cards sm" id="nivOpts"></div>
+    <div class="go"><span class="hint" id="m1"></span><a class="btn p" href="#causas">Continuar →</a></div>
+  </div></section>
+
+  <!-- 2 -->
+  <section class="view" id="v-causas"><div class="pn st">
+    <h2>Problemas que observaste</h2>
+    <p class="common">Durante la preparación, la respuesta o el seguimiento de las lluvias del 1 de diciembre de 2026, ¿qué problemas observó directamente o encontró en los registros operativos de su área? Marque todas las opciones que correspondan.</p>
+    <div class="go" style="margin:10px 0 14px"><span class="hint">Toca una familia para abrirla</span><label class="none"><input type="checkbox" id="noProb">No observé problemas</label></div>
+    <div class="fams" id="fams"></div>
+    <div class="go"><a class="btn" href="#contexto">← Atrás</a><span class="hint" id="m2"></span><a class="btn p" href="#evidencia">Continuar →</a></div>
+  </div></section>
+
+  <!-- 3 -->
+  <section class="view" id="v-evidencia"><div class="pn st">
+    <h2>Cuéntanos de un problema</h2>
+    <p class="common">De los problemas que marcó, seleccione uno de ellos y responda las siguientes cuatro preguntas.</p>
+    <div class="cards" id="caseOpts" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))"></div>
+    <div id="caseForm">
+      <div class="lab">1. ¿Dónde y cuándo ocurrió? Si no recuerda la hora exacta, indique una aproximada.</div>
+      <input type="text" id="evDonde" placeholder="Lugar" aria-label="Dónde"><input type="text" id="evCuando" placeholder="Cuándo (hora aproximada)" aria-label="Cuándo" style="margin-top:8px">
+      <div class="lab">2. ¿Qué se esperaba que ocurriera en esa etapa de la operación y qué observó?</div><textarea id="evEsp" aria-label="Esperado y observado"></textarea>
+      <div class="lab">3. ¿Qué consecuencia tuvo?</div><div class="cards sm" id="consOpts"></div>
+      <div class="lab">4. ¿Con qué registro se podría comprobar? Bitácora, registro de radio o GPS, parte operativo u otra fuente. Si conoce el folio, anótelo.</div><input type="text" id="evReg" aria-label="Registro">
+    </div>
+    <div class="go"><a class="btn" href="#causas">← Atrás</a><span id="sendMsg" class="hint"></span><button class="btn p" id="send">Enviar respuesta</button></div>
+  </div></section>
+
+  <!-- 4 -->
+  <section class="view" id="v-tablero">
+    <div class="pn you" id="you"></div>
+    <div class="go" style="margin:0"><span class="hint">Cada gráfica responde una pregunta distinta</span><button class="ex" data-guide="layers">Las 4 capas del análisis</button></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="pn"><div class="hd"><h3 id="tSk"></h3><button class="ex" data-guide="sankey">Cómo explicarlo</button></div><div class="cb"><div class="sk"><svg id="sk" role="img" aria-label="Flujo de causa a consecuencia"></svg></div></div></div>
+    <div class="grid2">
+      <div class="pn"><div class="hd"><h3 id="tHm"></h3><button class="ex" data-guide="heat">Cómo explicarlo</button></div><div class="cb scroll"><table id="hm"></table></div></div>
+      <div class="pn"><div class="hd"><h3 id="tPar"></h3><button class="ex" data-guide="pareto">Cómo explicarlo</button></div><div class="cb"><div class="par" id="par"></div></div></div>
+    </div>
+    <div class="grid2b">
+      <div class="pn"><div class="hd"><h3 id="tDb"></h3><button class="ex" data-guide="gap">Cómo explicarlo</button></div><div class="cb" id="db"></div></div>
+      <div class="pn"><div class="hd"><h3 id="tMx"></h3><button class="ex" data-guide="matrix">Cómo explicarlo</button></div><div class="cb mx"><div class="mf"><svg id="mx" role="img" aria-label="Matriz de priorización"></svg></div><ol class="rk" id="rk"></ol></div></div>
+    </div>
+    <div class="pn"><div class="hd"><h3>Qué sigue con estas respuestas</h3></div>
+      <div class="path">
+        <div class="ph now" data-tip="Cada dependencia responde. Estamos aquí."><i>01</i>Recolección</div>
+        <div class="ph" data-tip="Se priorizan los incidentes distintos corroborados y se revisan uno por uno los que implicaron riesgo vital. Si varias personas describen el mismo hecho, se cuenta un solo incidente. El equipo de análisis clasifica cada caso:\n· Dentro de un sistema\n· Entre sistemas\n· Por una dependencia compartida\n(orientaciones propuestas, por probar)"><i>02</i>Taller</div>
+        <div class="ph" data-tip="Cada causa recibe un área responsable y una fecha."><i>03</i>Mejora asignada</div>
+        <div class="ph" data-tip="Una lección se da por aprendida cuando la mejora se implementa y se evalúa con éxito."><i>04</i>Verificación</div>
+      </div>
+    </div>
+    <p class="note" id="origen"></p>
+  </section>
+</main>
+</div>
+
+<div class="ov" id="ov"></div>
+<aside class="drw" id="drw" aria-label="Problemas de la familia" aria-hidden="true">
+  <header><span class="chip" id="dCap"></span><h3 id="dTit"></h3><div class="hint" id="dPq"></div></header>
+  <div class="body" id="dBody"></div>
+  <footer><span class="hint" id="dCnt"></span><button class="btn p" id="dOk">Listo</button></footer>
+</aside>
+<div id="tip" role="tooltip"></div>
+
+<script>
+/* Conexión con la hoja sin enviar las cuentas de Google del navegador */
+(()=>{const API="https://script.google.com/macros/s/AKfycby5HFbYy9szEOLhZI_qeIe4XG5USgb0bfs9H-_9ZcajKSADXVoujXBElxPCMXhjItT3/exec";
+const pedir=(url,opt)=>fetch(url,Object.assign({credentials:"omit",redirect:"follow"},opt)).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+const run=(ok,ko)=>({withSuccessHandler:f=>run(f,ko),withFailureHandler:f=>run(ok,f),
+  leer:()=>pedir(API+"?api=leer&t="+Date.now()).then(ok).catch(ko),
+  guardar:r=>pedir(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(r)}).then(d=>{if(!d.ok)throw new Error("rechazada");ok(true)}).catch(ko),
+  urlApp:()=>ok(location.origin+location.pathname)});
+window.google={script:{get run(){return run(()=>{},()=>{})}}};})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+/* ---------- Catálogo (Cuestionario Ishikawa, lluvias 1-dic-2026). pq: pregunta guía en lenguaje llano (redacción propia) ---------- */
+const CATS=[
+ {id:1,n:"Pronósticos y sistema de alertamiento",s:"Pronóstico y alerta",capa:"est",pq:"¿El pronóstico y las alertas sirvieron para prepararse?",it:["El pronóstico se emitió tardíamente y dejó poco tiempo para preparar el operativo.","El pronóstico era demasiado general para decidir qué hacer en las zonas críticas.","El pronóstico indicaba el nivel de riesgo, pero no qué medidas tomar.","Las actualizaciones del pronóstico no llegaron a tiempo cuando cambiaron las condiciones meteorológicas.","El pronóstico no llegó al personal encargado de ajustar el operativo.","No se emitieron alertas tempranas específicas para las zonas críticas.","El atlas de riesgos se aprovechó poco para tomar medidas preventivas o emitir alertas."]},
+ {id:2,n:"Mando y coordinación operativa",s:"Mando operativo",capa:"tac",pq:"¿Estuvo claro quién mandaba y cómo coordinarse en el lugar?",it:["En el lugar del incidente no estaba claro quién estaba al mando o podía tomar decisiones.","Dos corporaciones dieron instrucciones diferentes para el mismo incidente o sector.","Se pasó un incidente a otra institución sin confirmar que se haría cargo.","Una solicitud de apoyo entre corporaciones quedó sin respuesta mientras aumentaba la demanda.","Los mandos manejaban información diferente sobre los incidentes activos, las unidades disponibles o las zonas prioritarias.","Las dependencias no contaban con una frecuencia de radio común para coordinarse en el sitio.","No se aplicó el Sistema de Mando de Incidentes."]},
+ {id:3,n:"Mando y dirección estratégica",s:"Dirección y CMOE",capa:"est",pq:"¿Funcionaron los protocolos, la dirección y el CMOE?",it:["No había protocolos para guiar la respuesta operativa.","El personal operativo no conoció los protocolos a tiempo.","No se instaló el Centro Municipal de Operaciones de Emergencia (CMOE).","La sede del CMOE era insegura o poco adecuada.","El CMOE no tenía espacio suficiente para los funcionarios que debían trabajar ahí.","Al CMOE le faltaba equipo para operar, como una planta eléctrica, radios o computadoras.","En el CMOE no estaba claro qué debía hacer cada integrante.","No se convocó a la Directiva Consultiva Ciudadana y Científica.","Los equipos del CMOE tuvieron dificultades para compartir información.","Los equipos de evaluación de daños y necesidades comenzaron a trabajar tarde."]},
+ {id:4,n:"Recepción y despacho",s:"911 y despacho",capa:"tac",pq:"¿Las llamadas y el envío de unidades fueron ágiles?",it:["Algunas llamadas al 911 tardaron mucho en ser contestadas o quedaron sin atención.","Pasó demasiado tiempo entre la recepción del reporte y el envío de una unidad.","Un reporte mantuvo una prioridad baja a pesar de que la información disponible indicaba riesgo para la vida.","Una ubicación incompleta o incorrecta dificultó encontrar el lugar del incidente.","Se duplicó el envío de unidades para atender un mismo incidente.","Faltó un mecanismo ágil para asignar servicios y darle seguimiento a los grupos voluntarios."]},
+ {id:5,n:"Personal, unidades y logística",s:"Personal y unidades",capa:"tac",pq:"¿Alcanzaron el personal, las unidades y el equipo?",it:["Los recursos disponibles no alcanzaron para atender todos los incidentes que ocurrieron al mismo tiempo.","Faltó personal capacitado para una tarea específica, como rescatar a alguien en una corriente o ayudar en una evacuación.","La unidad enviada no llevaba el equipo adecuado para las condiciones del incidente.","Una unidad o un equipo indispensable dejó de estar disponible por avería, mantenimiento o falta de combustible o insumos.","La tripulación perdió contacto con despacho por fallas de radio, telefonía o datos.","La ubicación inicial de las unidades aumentó el tiempo de respuesta."]},
+ {id:6,n:"Infraestructura y mantenimiento",s:"Infraestructura",capa:"est",pq:"¿Resistieron el drenaje pluvial y la infraestructura?",it:["Había rejillas, entradas de drenaje pluvial o conductos tapados por residuos o sedimentos.","Un canal, una alcantarilla, un cruce pluvial o un desarenador se saturó o se desbordó.","Registros abiertos, tapas fuera de lugar, erosión u otros daños hicieron más peligrosa la vía pública.","Un corte de luz o una falla de bombeo afectó una instalación necesaria para el drenaje o la respuesta.","Al comenzar las lluvias, todavía faltaba limpiar, reparar o rehabilitar un punto que ya había fallado otras veces.","La falla de infraestructura continuó mientras la dependencia responsable tenía pendiente atender el aviso.","La demora en atender una falla de infraestructura provocó accidentes o daños adicionales."]},
+ {id:7,n:"Prevención territorial y movilidad",s:"Territorio y movilidad",capa:"tac",pq:"¿Se vigilaron los puntos de riesgo y se controlaron las vialidades?",it:["Durante el periodo de mayor riesgo, quedó sin vigilancia un punto donde ya se sabía que podía haber inundaciones o deslaves.","El cruce o la vialidad se cerró físicamente cuando ya había personas o vehículos expuestos al peligro.","Personas o vehículos siguieron entrando a un tramo peligroso por falta de señalización o por barreras insuficientes.","La tripulación encontró un tramo cerrado o intransitable que seguía marcado como abierto en la información operativa.","Un desvío dirigió el tráfico hacia otro tramo inundado o dificultó el paso de las unidades de auxilio.","Una colonia o un sector quedó con acceso limitado y no se conocía una ruta alterna segura."]},
+ {id:8,n:"Comunicación, evacuación y refugios",s:"Evacuación y refugios",capa:"tac",pq:"¿Funcionaron los avisos de evacuación y los refugios?",it:["Los avisos no daban suficiente detalle para saber qué calles evitar, cuándo salir o adónde ir.","Se difundieron instrucciones contradictorias sobre cierres, evacuaciones o refugios abiertos.","Parte de la población en riesgo no recibió los avisos por barreras de conectividad, idioma o accesibilidad.","Personas que necesitaban ayuda para evacuar tuvieron que esperar transporte, asistencia física o una unidad adecuada.","El personal orientó o trasladó a personas sin saber si el refugio estaba abierto, tenía cupo o era accesible.","Faltaba parte del equipamiento del refugio cuando llegaron las primeras personas evacuadas.","Al llegar al refugio, alguna persona encontró barreras de acceso o no pudo recibir el apoyo que necesitaba."]},
+ {id:9,n:"Información y seguimiento",s:"Registro y seguimiento",capa:"est",pq:"¿Quedó registro completo de lo que pasó?",it:["Faltaban horas clave en el registro, como la de asignación, salida, llegada o cierre.","Las instituciones usaron referencias distintas para el mismo incidente y no pudieron vincular sus registros.","En el cambio de turno se perdió información sobre incidentes pendientes, prioridades o recursos ya asignados.","Un reporte aparecía como enviado a otra área o cerrado, pero el registro no indicaba qué pasó en el sitio.","Se registró una nueva solicitud por un problema que continuaba sin relacionarla con el incidente anterior.","El balance mezcló llamadas, reportes, servicios y personas atendidas, y dificultó saber cuántos incidentes seguían pendientes."]},
+ {id:10,n:"Comunicación social",s:"Comunicación social",capa:"est",pq:"¿Los avisos a la población fueron claros y a tiempo?",it:["Los avisos a la población se difundieron tarde.","Los avisos a la población eran confusos o difíciles de entender.","Los avisos eran tan generales que la población no podía identificar qué hacer."]}
+];
+const EXTRA=["Otro problema. Especifique cuál","No observé problemas","No tengo información suficiente","No aplica a mi función"];
+const DEPS=[{v:"BOM",n:"Bomberos"},{v:"CRM",n:"Cruz Roja"},{v:"PC",n:"Protección Civil"},{v:"CMOE",n:"Mesa del CMOE"},{v:"C5",n:"C5"},{v:"OTRA",n:"Otra"}];
+const MESAS=["Coordinación general","Seguridad y orden público","Salud y atención prehospitalaria","Búsqueda y rescate","Infraestructura y servicios públicos","Albergues y bienestar","Movilidad y vialidad","Comunicación social","Evaluación de daños"];
+const NIVS=[{v:"OP",n:"Operativo",d:"Atiendo en campo",l:"tac"},{v:"MM",n:"Mando Medio / Supervisor",d:"Coordino un equipo o turno",l:"tac"},{v:"DIR",n:"Directivo de Dependencia",d:"Dirijo la dependencia",l:"est"},{v:"CMPC",n:"Funcionario de alto nivel del CMPC",d:"Integro el Consejo Municipal de Protección Civil",l:"est"}];
+const CONS=[{n:"Demora",c:"var(--md)"},{n:"Pérdida de acceso",c:"#ff9a6b"},{n:"Duplicación de esfuerzos",c:"var(--info)"},{n:"Mayor exposición al riesgo",c:"var(--hi)"},{n:"Intervención pendiente",c:"#e2c35a"},{n:"Otra",c:"var(--dim)"}];
+const RIESGO="Mayor exposición al riesgo";
+const TRANSFER=["2.3","2.5","7.4","9.4"];
+const PROBLEMA="Respuesta a las lluvias del 1 de diciembre de 2026 en Tijuana";
+
+/* ---------- Respuestas de ejemplo con sesgo por dependencia ---------- */
+let seed=20261201;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const BIAS={BOM:[5,7,2],CRM:[4,8,5],PC:[1,6,3],CMOE:[3,9,10],C5:[4,2,9]};
+const GAS=typeof google!=="undefined"&&!!(google.script&&google.script.run);
+let REMOTE=[];
+const SAMPLE=GAS?[]:Array.from({length:40},(_,i)=>{
+  const dep=["BOM","CRM","PC","CMOE","C5"][i%5],niv=NIVS[Math.floor(rnd()*4)].v,lv=NIVS.find(x=>x.v===niv).l,items=[];
+  CATS.forEach(c=>{const p=.03+(c.capa===lv?.08:0)+(BIAS[dep].includes(c.id)?.36:0)+([8,4,7].includes(c.id)?.2:0);if(rnd()<p){items.push(c.id+"."+(1+Math.floor(rnd()**1.6*c.it.length)));if(rnd()<.35)items.push(c.id+"."+(1+Math.floor(rnd()*c.it.length)))}});
+  const cr=rnd(),cons=CONS[cr<.28?0:cr<.46?1:cr<.58?2:cr<.82?3:cr<.95?4:5].n;
+  return {dep,niv,items:[...new Set(items)],cons,vida:cons===RIESGO,sample:true};
+});
+const MINE=[];
+const st={dep:"",niv:"",items:new Set(),lens:"todo",fdep:"todas",sel:0,last:null,open:0,map:"fish",item:"",otros:{}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0"),now=new Date();
+const folio="ISH-"+now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate())+"-"+Math.floor(Math.random()*9000+1000);
+$("folio").textContent=folio;
+
+/* ---------- Tooltip único: hover, foco o toque ---------- */
+const tip=$("tip");let tipEl=null;
+const showTip=(el,x,y)=>{tipEl=el;tip.textContent=el.dataset.tip;tip.classList.add("on");place(x,y)};
+const place=(x,y)=>{const r=tip.getBoundingClientRect(),W=innerWidth,H=innerHeight;let l=x+14,t=y+14;if(l+r.width>W-8)l=x-r.width-14;if(l<8)l=8;if(t+r.height>H-8)t=y-r.height-14;tip.style.left=l+"px";tip.style.top=t+"px"};
+const hideTip=()=>{tip.classList.remove("on");tipEl=null};
+document.addEventListener("pointerover",e=>{const el=e.target.closest("[data-tip]");if(el&&e.pointerType==="mouse")showTip(el,e.clientX,e.clientY)});
+document.addEventListener("pointermove",e=>{if(tipEl&&e.pointerType==="mouse"){if(!tipEl.contains(e.target))hideTip();else place(e.clientX,e.clientY)}});
+document.addEventListener("pointerdown",e=>{const el=e.target.closest("[data-tip]");if(e.pointerType!=="mouse"&&el){const r=el.getBoundingClientRect();showTip(el,r.left+r.width/2,r.bottom)}else if(!el)hideTip()});
+document.addEventListener("focusin",e=>{const el=e.target.closest("[data-tip]");if(el){const r=el.getBoundingClientRect();showTip(el,r.left,r.bottom)}});
+document.addEventListener("focusout",hideTip);
+addEventListener("scroll",hideTip,{passive:true});
+
+/* ---------- Controles ---------- */
+const cards=(id,name,arr,f)=>{$(id).innerHTML=arr.map((o,i)=>f(o,i,name)).join("")};
+cards("depOpts","dep",DEPS,o=>`<label class="cd"><input type="radio" name="dep" value="${o.v}"><span>${esc(o.n)}</span></label>`);
+cards("nivOpts","niv",NIVS,(o,i)=>`<label class="cd" data-tip="${esc(o.d)}"><input type="radio" name="niv" value="${o.v}"><span>${esc(o.n)}</span></label>`);
+const simple=(id,name,arr)=>cards(id,name,arr,o=>`<label class="cd"><input type="radio" name="${name}" value="${esc(o.n||o)}"><span>${o.c?`<i style="width:8px;height:8px;border-radius:50%;background:${o.c};flex:none"></i>`:""}${esc(o.n||o)}</span></label>`);
+simple("consOpts","cons",CONS);
+$("mesa").innerHTML=MESAS.map(m=>`<option>${esc(m)}</option>`).join("");
+$("fDep").innerHTML=[{v:"todas",n:"Todas"},...DEPS.slice(0,5)].map((d,i)=>`<button data-v="${d.v}" aria-pressed="${i===0}">${esc(d.v==="CMOE"?"CMOE":d.v==="PC"?"P. Civil":d.n)}</button>`).join("");
+const val=n=>(document.querySelector(`input[name=${n}]:checked`)||{}).value||"";
+
+/* ---------- Métrica: personas que señalan al menos un problema de la familia ---------- */
+const lensOf=v=>(NIVS.find(n=>n.v===v)||{}).l;
+const all=()=>GAS?[...REMOTE,...MINE.filter(m=>!REMOTE.some(r=>r.folio===m.folio))]:[...SAMPLE,...MINE];
+const real=r=>r.items.filter(x=>!x.includes(".x"));
+const marks=(r,cid)=>real(r).some(x=>x.split(".")[0]==cid);
+const byLens=r=>st.lens==="todo"||lensOf(r.niv)===st.lens;
+const byDep=r=>st.fdep==="todas"||r.dep===st.fdep;
+const pool=()=>all().filter(r=>byLens(r)&&byDep(r));
+const mine=cid=>[...st.items].some(x=>!x.includes(".x")&&x.split(".")[0]==cid);
+const agg=P=>CATS.map(c=>{const rs=P.filter(r=>marks(r,c.id));return {c,n:rs.length,vida:rs.filter(r=>r.vida).length,deps:new Set(rs.map(r=>r.dep)).size,tac:rs.filter(r=>lensOf(r.niv)==="tac").length,est:rs.filter(r=>lensOf(r.niv)==="est").length,multi:rs.filter(r=>r.multi).length,recup:rs.filter(r=>r.recup).length,total:P.length}});
+const de=(a,b)=>`${a} de ${b}`;
+const short=(t,n)=>t.length>n?t.slice(0,n-1).trimEnd()+"…":t;
+
+/* Prioridad de una causa a partir de su agregado a = {n, vida, deps, tac, est, multi, recup, total}.
+   Valor provisional: solo cuenta personas. */
+// TODO(human): definir la fórmula de prioridad
+const prioridad=a=>a.n;
+
+/* ---------- Espina de pescado ---------- */
+const s=$("fish");
+const draw=()=>{
+  const P=pool(),A=agg(P),max=Math.max(1,...A.map(a=>a.n)),rank=[...A].sort((a,b)=>b.n-a.n).slice(0,3).map(a=>a.c.id);
+  if(!st.sel)st.sel=rank[0];
+  $("list").innerHTML=A.map(a=>`<button class="lr ${rank.includes(a.c.id)?"t3":""} ${mine(a.c.id)?"me":""}" data-id="${a.c.id}"><span>${esc(a.c.n)}</span><b>${a.n}</b><div class="mt"><span style="width:${100*a.n/max}%"></span></div></button>`).join("");
+  detail(A);drawTree();
+  const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const hw=Math.max(112,Math.min(190,W*.2)),x0=14,x1=W-hw-4,y=H/2,gap=(x1-x0)/5.35,dx=Math.min(70,gap*.5),cw=Math.min(150,gap-8),ch=62,nar=W<760;
+  let o=`<defs><linearGradient id="sp" gradientUnits="userSpaceOnUse" x1="${x0}" y1="0" x2="${x1}" y2="0"><stop offset="0" stop-color="#26334f"/><stop offset="1" stop-color="#3d9bff"/></linearGradient>
+  <radialGradient id="hd"><stop offset="0" stop-color="#3d9bff" stop-opacity=".45"/><stop offset="1" stop-color="#3d9bff" stop-opacity=".06"/></radialGradient></defs>
+  <path d="M${x0} ${y}H${x1}" stroke="url(#sp)" stroke-width="9" stroke-linecap="round"/>
+  <path class="flow" d="M${x0} ${y}H${x1}" stroke="#cfe6ff" stroke-opacity=".7" stroke-width="2" stroke-dasharray="3 22" stroke-linecap="round"/>
+  <path d="M${x1-4} ${y} L${x1+22} ${y-74} H${W-18} Q${W-4} ${y-74} ${W-4} ${y-60} V${y+60} Q${W-4} ${y+74} ${W-18} ${y+74} H${x1+22} Z" fill="url(#hd)" stroke="#3d9bff" stroke-width="1.5" class="glow"/>
+  <foreignObject x="${x1+20}" y="${y-68}" width="${hw-30}" height="136"><div xmlns="http:\/\/www.w3.org/1999/xhtml" style="color:#eef3fb;font:600 ${nar?12:15}px/1.25 'IBM Plex Sans',sans-serif;height:136px;display:flex;flex-direction:column;justify-content:center;gap:6px"><span style="font:500 12px IBM Plex Sans,sans-serif;color:#86c2ff">Problema</span>${esc(PROBLEMA)}</div></foreignObject>`;
+  A.forEach((a,i)=>{
+    const up=i%2===0,col=Math.floor(i/2),bx=x1-gap*(col+.45),cx=Math.max(x0+cw/2,bx-dx-6),cy=up?8:H-8-ch,ey=up?cy+ch:cy,t3=rank.includes(a.c.id),sel=st.sel===a.c.id;
+    const cl=t3?"#3d9bff":"#52638a",w=3+7*(a.n/max),dy=y-ey,path=`M${cx} ${ey} C${cx} ${ey+dy*.45} ${bx-18} ${y-dy*.35} ${bx} ${y}`;
+    const pt=t=>{const u=1-t;return [u*u*u*cx+3*u*u*t*cx+3*u*t*t*(bx-18)+t*t*t*bx,u*u*u*ey+3*u*u*t*(ey+dy*.45)+3*u*t*t*(y-dy*.35)+t*t*t*y]};
+    const items=a.c.it.map((t,k)=>({t,n:P.filter(r=>r.items.includes(a.c.id+"."+(k+1))).length})).filter(v=>v.n).sort((p,q)=>q.n-p.n).slice(0,3);
+    o+=`<g class="bone" tabindex="0" role="button" data-id="${a.c.id}" aria-label="${esc(a.c.n)}: ${de(a.n,a.total)} personas">
+    <path d="${path}" fill="none" stroke="transparent" stroke-width="30"/>
+    <path d="${path}" fill="none" stroke="${cl}" stroke-width="${w.toFixed(1)}" stroke-linecap="round" ${t3?'class="glow"':""}/>
+    ${t3?`<path class="flow" d="${path}" fill="none" stroke="#e3f1ff" stroke-width="1.6" stroke-dasharray="3 18" stroke-linecap="round"/>`:""}
+    <circle cx="${bx}" cy="${y}" r="6" fill="#0b1220" stroke="${cl}" stroke-width="2.5"/>
+    <rect class="card" x="${cx-cw/2}" y="${cy}" width="${cw}" height="${ch}" rx="11" fill="${sel?"#162c4c":"#131d31"}" stroke="${sel?"#3d9bff":t3?"rgba(61,155,255,.55)":"#2d3b5a"}" stroke-width="${sel?2:1}"/>
+    <text x="${cx}" y="${cy+22}" text-anchor="middle" style="font-size:${nar?11:12}px;font-weight:600;fill:${t3||sel?"#eef3fb":"#c2cde0"}">${esc(nar?a.c.s.split(" ")[0]:short(a.c.s,22))}</text>
+    <text x="${cx}" y="${cy+46}" text-anchor="middle" style="font:700 19px 'IBM Plex Sans',sans-serif;fill:${t3?"#86c2ff":"#a3b1ca"}">${a.n}<tspan style="font:500 12px IBM Plex Sans,sans-serif;fill:#8493b0"> de ${a.total}</tspan></text>
+    <rect x="${cx-cw/2+10}" y="${cy+53}" width="${cw-20}" height="3" rx="1.5" fill="#26334f"/><rect x="${cx-cw/2+10}" y="${cy+53}" width="${(cw-20)*a.n/(a.total||1)}" height="3" rx="1.5" fill="${cl}"/>
+    ${mine(a.c.id)?`<circle cx="${cx+cw/2-4}" cy="${cy+4}" r="6" fill="#ffc857" stroke="#0b1220" stroke-width="2"/>`:""}</g>`;
+    items.forEach((v,k)=>{const [px,py]=pt([.2,.45,.7][k]),r=Math.min(12,6+v.n*.5);
+      o+=`<g class="rib" data-tip="${esc(v.t)}\n${de(v.n,a.total)} personas"><circle cx="${px}" cy="${py}" r="${r}" fill="${t3?"#12294a":"#18233a"}" stroke="${t3?"#86c2ff":"#8493b0"}" stroke-width="1.5"/><text x="${px}" y="${py+3.5}" text-anchor="middle" style="font:600 10px 'IBM Plex Sans',sans-serif">${v.n}</text></g>`});
+  });
+  s.innerHTML=o;
+};
+/* ---------- Árbol de descomposición: problema → familia → problema específico → dependencia ---------- */
+const drawTree=()=>{
+  const el=$("tree");if(st.map!=="tree"){return}
+  const P=pool(),A=agg(P).sort((a,b)=>b.n-a.n),a=A.find(x=>x.c.id===st.sel)||A[0],N=P.length||1;
+  const items=a.c.it.map((t,k)=>{const v=a.c.id+"."+(k+1);return {v,t,n:P.filter(r=>r.items.includes(v)).length}}).sort((p,q)=>q.n-p.n);
+  const it=items.find(x=>x.v===st.item)||items[0];
+  const deps=DEPS.map(d=>({n:d.n,c:P.filter(r=>r.dep===d.v&&r.items.includes(it.v)).length,of:P.filter(r=>r.dep===d.v).length})).filter(d=>d.of);
+  const nd=(attr,on,label,n,of,tip)=>`<button class="nd" ${attr} aria-pressed="${on}" data-tip="${esc(tip)}"><span>${esc(label)}</span><b>${n}</b><span class="mt"><span style="width:${100*n/(of||1)}%"></span></span></button>`;
+  el.innerHTML=`<div class="tgrid"><svg></svg>
+  <div class="col"><h4>Problema</h4><div class="nd root" id="tRoot"><span>Respuestas analizadas</span><b>${P.length}</b></div></div>
+  <div class="col"><h4>Familia</h4>${A.map(x=>nd(`data-fam="${x.c.id}"`,x===a,x.c.s,x.n,N,x.c.n+"\n"+de(x.n,P.length)+" personas")).join("")}</div>
+  <div class="col"><h4>Problema específico</h4>${items.slice(0,7).map(x=>nd(`data-item="${x.v}"`,x===it,short(x.t,70),x.n,a.n,x.t+"\n"+de(x.n,P.length)+" personas")).join("")}</div>
+  <div class="col"><h4>Quién lo vio</h4>${deps.map(d=>nd("",false,d.n,d.c,d.of,d.n+"\n"+de(d.c,d.of)+" de sus personas lo marcaron")).join("")}</div></div>`;
+  requestAnimationFrame(()=>{
+    const g=el.querySelector(".tgrid"),sv=g&&g.querySelector("svg");if(!sv)return;const b=g.getBoundingClientRect();
+    const R=n=>{const r=n.getBoundingClientRect();return {l:r.left-b.left,r:r.right-b.left,y:r.top-b.top+r.height/2}};
+    const cols=g.querySelectorAll(".col"),link=(p,q,on,w)=>{const A=R(p),B=R(q),m=(A.r+B.l)/2;return `<path d="M${A.r} ${A.y}C${m} ${A.y} ${m} ${B.y} ${B.l} ${B.y}" fill="none" stroke="${on?"#3d9bff":"#2d3b5a"}" stroke-width="${w}" stroke-opacity="${on?.9:1}"/>`};
+    const fs=cols[1].querySelector('[aria-pressed=true]'),is=cols[2].querySelector('[aria-pressed=true]');let o="";
+    cols[1].querySelectorAll(".nd").forEach(n=>o+=link($("tRoot"),n,n===fs,n===fs?3:1));
+    cols[2].querySelectorAll(".nd").forEach(n=>o+=link(fs,n,n===is,n===is?3:1));
+    if(is)cols[3].querySelectorAll(".nd").forEach(n=>{const c=+n.querySelector("b").textContent;o+=link(is,n,c>0,c?1+c/2:1)});
+    sv.innerHTML=o;
+  });
+};
+$("tree").addEventListener("click",e=>{const f=e.target.closest("[data-fam]"),i=e.target.closest("[data-item]");hideTip();if(f){st.sel=+f.dataset.fam;st.item="";draw()}else if(i){st.item=i.dataset.item;drawTree()}});
+$("fMap").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.map=b.dataset.v;const t=st.map==="tree";
+  $("fMap").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  $("tree").style.display=t?"block":"none";document.querySelector(".fig").style.display=t?"none":"";$("list").style.display=t?"none":"";$("fkey").style.display=t?"none":"";
+  document.querySelector(".board").style.gridTemplateColumns=t?"minmax(0,1fr)":"";$("detail").hidden=t;$("exMap").dataset.guide=st.map;draw()});
+
+/* ---------- Guía para quien presenta ---------- */
+const GUIDE={"fish": {"t": "El pescado", "q": "¿Qué tipos de problemas hubo?", "d": "La cabeza es lo que pasó. Cada espina es un grupo de problemas. La espina más brillante es la que más gente marcó.", "o": "Que muchos lo marquen no prueba que sea la causa. Primero se comprueba.", "p": "<svg class=\"pic\" viewBox=\"0 0 300 130\"><path d=\"M20 65h200\" stroke=\"#3d9bff\" stroke-width=\"5\"/><path d=\"M220 38l60 27-60 27z\" fill=\"#3d9bff\"/><path d=\"M70 22l28 43-28 43M140 22l28 43-28 43\" fill=\"none\" stroke=\"#52638a\" stroke-width=\"4\"/><text x=\"70\" y=\"15\" text-anchor=\"middle\" style=\"font-size:12px;fill:#eef3fb\">causa</text><text x=\"140\" y=\"15\" text-anchor=\"middle\" style=\"font-size:12px;fill:#eef3fb\">causa</text><text x=\"245\" y=\"115\" text-anchor=\"middle\" style=\"font-size:12px;fill:#eef3fb\">problema</text></svg>"}, "tree": {"t": "El árbol", "q": "¿Qué hay dentro de cada grupo?", "d": "Vamos de lo general al detalle: elegimos un grupo, luego un problema y vemos quién lo vio.", "o": "Una persona puede marcar varios grupos, por eso las ramas no suman el total.", "p": "<svg class=\"pic\" viewBox=\"0 0 300 130\"><path d=\"M60 65C95 65 95 25 125 25M60 65h65M60 65c35 0 35 40 65 40M185 25c25 0 25-12 45-12M185 25c25 0 25 22 45 22\" fill=\"none\" stroke=\"#52638a\" stroke-width=\"2\"/><g fill=\"#3d9bff\"><rect x=\"14\" y=\"52\" width=\"46\" height=\"26\" rx=\"5\"/><rect x=\"125\" y=\"13\" width=\"60\" height=\"24\" rx=\"5\"/></g><g fill=\"#52638a\"><rect x=\"125\" y=\"53\" width=\"60\" height=\"24\" rx=\"5\"/><rect x=\"125\" y=\"93\" width=\"60\" height=\"24\" rx=\"5\"/><rect x=\"230\" y=\"3\" width=\"50\" height=\"20\" rx=\"5\"/><rect x=\"230\" y=\"37\" width=\"50\" height=\"20\" rx=\"5\"/></g><text x=\"37\" y=\"98\" text-anchor=\"middle\" style=\"font-size:12px;fill:#eef3fb\">todo</text><text x=\"155\" y=\"128\" text-anchor=\"middle\" style=\"font-size:12px;fill:#eef3fb\">partes</text><text x=\"255\" y=\"76\" text-anchor=\"middle\" style=\"font-size:12px;fill:#eef3fb\">detalle</text></svg>"}, "pareto": {"t": "Las barras de mayor a menor", "q": "¿Dónde está la mayoría?", "d": "Las primeras barras juntan casi todo lo que se señaló. Conviene empezar por ahí.", "o": "Muy frecuente no es lo mismo que muy grave.", "p": "<svg class=\"pic\" viewBox=\"0 0 300 130\"><rect x=\"30\" y=\"15\" width=\"40\" height=\"95\" fill=\"#3d9bff\"/><rect x=\"80\" y=\"40\" width=\"40\" height=\"70\" fill=\"#3d9bff\"/><rect x=\"130\" y=\"62\" width=\"40\" height=\"48\" fill=\"#3d9bff\"/><rect x=\"180\" y=\"92\" width=\"40\" height=\"18\" fill=\"#52638a\"/><rect x=\"230\" y=\"100\" width=\"40\" height=\"10\" fill=\"#52638a\"/><text x=\"110\" y=\"12\" text-anchor=\"start\" style=\"font-size:12px;fill:#ffc857\">aquí está la mayoría</text><text x=\"230\" y=\"85\" text-anchor=\"middle\" style=\"font-size:12px;fill:#eef3fb\">pocas</text></svg>"}, "sankey": {"t": "Los caminos", "q": "¿Qué provocó cada problema?", "d": "A la izquierda está lo que falló y a la derecha lo que provocó. Camino más ancho, más veces.", "o": "Es la consecuencia del ejemplo que contó cada persona. No prueba que una cosa cause la otra.", "p": "<svg class=\"pic\" viewBox=\"0 0 300 130\"><path d=\"M30 20C140 20 140 15 260 15v40C140 55 140 60 30 60Z\" fill=\"#3d9bff\" opacity=\".5\"/><path d=\"M30 72C140 72 140 70 260 70v18c-120 0-120 22-230 22Z\" fill=\"#ff6370\" opacity=\".45\"/><text x=\"34\" y=\"126\" text-anchor=\"start\" style=\"font-size:12px;fill:#eef3fb\">qué falló</text><text x=\"262\" y=\"126\" text-anchor=\"end\" style=\"font-size:12px;fill:#eef3fb\">qué provocó</text></svg>"}, "heat": {"t": "Los cuadros de color", "q": "¿Todos vimos lo mismo?", "d": "Cada columna es una dependencia. Cuanto más brillante el cuadro, más personas de ahí lo marcaron.", "o": "Si contestaron pocas personas, una sola cambia mucho el color.", "p": "<svg class=\"pic\" viewBox=\"0 0 300 130\"><rect x=\"60\" y=\"22\" width=\"46\" height=\"26\" rx=\"4\" fill=\"#3d9bff\" opacity=\"1\"/><rect x=\"112\" y=\"22\" width=\"46\" height=\"26\" rx=\"4\" fill=\"#3d9bff\" opacity=\"0.2\"/><rect x=\"164\" y=\"22\" width=\"46\" height=\"26\" rx=\"4\" fill=\"#3d9bff\" opacity=\"0.3\"/><rect x=\"216\" y=\"22\" width=\"46\" height=\"26\" rx=\"4\" fill=\"#3d9bff\" opacity=\"0.15\"/><rect x=\"60\" y=\"54\" width=\"46\" height=\"26\" rx=\"4\" fill=\"#3d9bff\" opacity=\"0.25\"/><rect x=\"112\" y=\"54\" width=\"46\" height=\"26\" rx=\"4\" fill=\"#3d9bff\" opacity=\"0.35\"/><rect x=\"164\" y=\"54\" width=\"46\" height=\"26\" rx=\"4\" fill=\"#3d9bff\" opacity=\"0.9\"/><rect x=\"216\" y=\"54\" width=\"46\" height=\"26\" rx=\"4\" fill=\"#3d9bff\" opacity=\"0.2\"/><rect x=\"60\" y=\"86\" width=\"46\" height=\"26\" rx=\"4\" fill=\"#3d9bff\" opacity=\"0.15\"/><rect x=\"112\" y=\"86\" width=\"46\" height=\"26\" rx=\"4\" fill=\"#3d9bff\" opacity=\"0.7\"/><rect x=\"164\" y=\"86\" width=\"46\" height=\"26\" rx=\"4\" fill=\"#3d9bff\" opacity=\"0.2\"/><rect x=\"216\" y=\"86\" width=\"46\" height=\"26\" rx=\"4\" fill=\"#3d9bff\" opacity=\"0.3\"/><text x=\"165\" y=\"14\" text-anchor=\"middle\" style=\"font-size:12px;fill:#eef3fb\">cada columna: una dependencia</text><text x=\"165\" y=\"128\" text-anchor=\"middle\" style=\"font-size:12px;fill:#ffc857\">más brillante = más personas</text></svg>"}, "gap": {"t": "Campo y dirección", "q": "¿Quien está en la calle y quien dirige ven igual?", "d": "Si los dos puntos están juntos, coinciden. Si están lejos, hay que platicarlo.", "o": "Que vean distinto no dice quién tiene la razón.", "p": "<svg class=\"pic\" viewBox=\"0 0 300 130\"><path d=\"M70 35h150M120 70h28M160 105h60\" stroke=\"#52638a\" stroke-width=\"3\"/><g fill=\"#b49bff\"><circle cx=\"70\" cy=\"35\" r=\"9\"/><circle cx=\"120\" cy=\"70\" r=\"9\"/><circle cx=\"160\" cy=\"105\" r=\"9\"/></g><g fill=\"#3d9bff\"><circle cx=\"220\" cy=\"35\" r=\"9\"/><circle cx=\"148\" cy=\"70\" r=\"9\"/><circle cx=\"220\" cy=\"105\" r=\"9\"/></g><text x=\"145\" y=\"20\" text-anchor=\"middle\" style=\"font-size:12px;fill:#ffc857\">lejos: ven distinto</text><text x=\"134\" y=\"58\" text-anchor=\"middle\" style=\"font-size:12px;fill:#eef3fb\">juntos: coinciden</text></svg>"}, "matrix": {"t": "Qué va primero", "q": "¿Por dónde empezamos?", "d": "Lo que está arriba a la derecha lo marcaron muchos y puso en más riesgo. Eso se revisa primero.", "o": "Compara los grupos entre sí; no mide qué tan grave es cada uno.", "p": "<svg class=\"pic\" viewBox=\"0 0 300 130\"><rect x=\"155\" y=\"10\" width=\"125\" height=\"52\" rx=\"6\" fill=\"#3d9bff\" opacity=\".25\"/><path d=\"M30 115h255M30 115V8M155 8v107M30 62h255\" stroke=\"#52638a\" fill=\"none\"/><circle cx=\"235\" cy=\"36\" r=\"11\" fill=\"#3d9bff\"/><circle cx=\"85\" cy=\"90\" r=\"11\" fill=\"#52638a\"/><circle cx=\"210\" cy=\"92\" r=\"11\" fill=\"#52638a\"/><text x=\"218\" y=\"22\" text-anchor=\"middle\" style=\"font-size:12px;fill:#eef3fb\">primero</text><text x=\"160\" y=\"128\" text-anchor=\"middle\" style=\"font-size:12px;fill:#eef3fb\">más personas →</text><text x=\"36\" y=\"20\" text-anchor=\"start\" style=\"font-size:12px;fill:#eef3fb\">↑ más riesgo</text></svg>"}, "layers": {"t": "Qué tan a fondo vamos", "q": "¿Ya sabemos por qué pasó?", "d": "Hoy sabemos qué pasó, dónde y cómo. El porqué lo vamos a construir juntos en el taller.", "o": "Contar respuestas no alcanza para saber el porqué.", "p": "<svg class=\"pic\" viewBox=\"0 0 300 130\"><rect x=\"30\" y=\"6\" width=\"240\" height=\"26\" rx=\"5\" fill=\"#cfe6ff\"/><text x=\"150\" y=\"24\" text-anchor=\"middle\" style=\"font-size:12px;fill:#04101f\">Qué pasó</text><rect x=\"55\" y=\"36\" width=\"190\" height=\"26\" rx=\"5\" fill=\"#86c2ff\"/><text x=\"150\" y=\"54\" text-anchor=\"middle\" style=\"font-size:12px;fill:#04101f\">Dónde</text><rect x=\"80\" y=\"66\" width=\"140\" height=\"26\" rx=\"5\" fill=\"#3d9bff\"/><text x=\"150\" y=\"84\" text-anchor=\"middle\" style=\"font-size:12px;fill:#04101f\">Cómo pasó</text><rect x=\"105\" y=\"96\" width=\"90\" height=\"26\" rx=\"5\" fill=\"#ffc857\"/><text x=\"150\" y=\"114\" text-anchor=\"middle\" style=\"font-size:12px;fill:#04101f\">Por qué</text></svg>"}};
+const openGuide=k=>{const g=GUIDE[k];hideTip();st.open=-1;
+  $("dCap").className="chip";$("dCap").textContent="Para explicarlo";$("dTit").textContent=g.t;$("dPq").textContent=g.q;
+  $("dBody").innerHTML=`<div class="gd">${g.p}<h4>Dilo así</h4><p class="say">«${esc(g.d)}»</p><h4>Ojo</h4><p>${esc(g.o)}</p></div>`;
+  $("dCnt").textContent="";$("ov").classList.add("on");$("drw").classList.add("on");$("drw").setAttribute("aria-hidden","false");setTimeout(()=>$("dOk").focus(),50)};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-guide]");if(b)openGuide(b.dataset.guide)});
+
+const detail=A=>{
+  const a=A.find(x=>x.c.id===st.sel)||A[0],P=pool();
+  const cnt=a.c.it.map((t,k)=>({t,n:P.filter(r=>r.items.includes(a.c.id+"."+(k+1))).length})).sort((x,y)=>y.n-x.n).slice(0,3);
+  $("detail").innerHTML=`<span class="chip ${a.c.capa==="est"?"e":"t"}" data-tip="${a.c.capa==="est"?"Familia estratégica: depende de la dirección, la planeación o la infraestructura.":"Familia táctica: ocurre en el terreno, durante la operación."}">${a.c.capa==="est"?"Estratégica":"Táctica"}</span>
+  <h3>${esc(a.c.n)}</h3>
+  <div class="kn">${a.n}<small>de ${a.total} personas</small></div>
+  <div class="sub">${cnt.map(x=>`<div class="sb" data-tip="${esc(x.t)}"><span>${esc(short(x.t,58))}</span><b>${x.n}</b><div class="mt"><span style="width:${a.total?100*x.n/(cnt[0].n||1):0}%"></span></div></div>`).join("")}</div>`;
+};
+const pick=id=>{st.sel=+id;draw()};
+s.addEventListener("click",e=>{const g=e.target.closest(".bone");if(g)pick(g.dataset.id)});
+s.addEventListener("keydown",e=>{const g=e.target.closest(".bone");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pick(g.dataset.id)}});
+$("list").addEventListener("click",e=>{const b=e.target.closest(".lr");if(b)pick(b.dataset.id)});
+const fishRO=new ResizeObserver(draw);fishRO.observe(s);
+
+/* ---------- Paso 2: familias y panel lateral ---------- */
+const fams=()=>{$("fams").innerHTML=CATS.map(c=>{const n=[...st.items].filter(x=>x.split(".")[0]==c.id&&!x.includes(".x")).length,x=[...st.items].some(v=>v.startsWith(c.id+".x"));
+  return `<button class="fam ${n?"has":""} ${x&&!n?"skip":""}" data-id="${c.id}" data-tip="${esc(c.pq)}"><span class="n">${pad(c.id)}</span><b>${esc(c.n)}</b><span class="c">${n?n+" marcado"+(n>1?"s":""):x?"Respondida":"Sin revisar"}</span></button>`}).join("")};
+const openD=id=>{const c=CATS[id-1];st.open=id;
+  $("dCap").textContent=c.capa==="est"?"Familia estratégica":"Familia táctica";$("dCap").className="chip "+(c.capa==="est"?"e":"t");
+  $("dTit").textContent=c.n;$("dPq").textContent=c.pq;
+  $("dBody").innerHTML=c.it.map((t,k)=>{const v=c.id+"."+(k+1);return `<label class="it"><input type="checkbox" value="${v}" ${st.items.has(v)?"checked":""}><span>${esc(t)}</span></label>`}).join("")+`<input type="text" class="otro" data-fam="${c.id}" maxlength="200" placeholder="Si es otro problema, especifique cuál" value="${esc(st.otros[c.id]||"")}" aria-label="Otro problema"><div class="xs">${EXTRA.map((t,k)=>{const v=c.id+".x"+k;return `<label><input type="checkbox" value="${v}" ${st.items.has(v)?"checked":""}>${esc(t)}</label>`}).join("")}</div>`;
+  dCount();$("ov").classList.add("on");$("drw").classList.add("on");$("drw").setAttribute("aria-hidden","false");setTimeout(()=>$("dOk").focus(),50)};
+const closeD=()=>{$("ov").classList.remove("on");$("drw").classList.remove("on");$("drw").setAttribute("aria-hidden","true");const b=document.querySelector(`.fam[data-id="${st.open}"]`);st.open=0;refresh();if(b)document.querySelector(`.fam[data-id="${b.dataset.id}"]`).focus()};
+const dCount=()=>{const n=$("dBody").querySelectorAll(".it input:checked").length;$("dCnt").textContent=n?`${n} marcado${n>1?"s":""}`:"Marca los que observaste"};
+$("fams").addEventListener("click",e=>{const b=e.target.closest(".fam");if(b)openD(+b.dataset.id)});
+$("dBody").addEventListener("change",e=>{const v=e.target.value;e.target.checked?st.items.add(v):st.items.delete(v);if(e.target.checked)$("noProb").checked=false;dCount()});
+$("dBody").addEventListener("input",e=>{const f=e.target.dataset.fam;if(!f)return;st.otros[f]=e.target.value;const v=f+".x0",c=$("dBody").querySelector(`input[value="${v}"]`);if(e.target.value.trim()){st.items.add(v);c.checked=true}});
+$("dOk").addEventListener("click",closeD);$("ov").addEventListener("click",closeD);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&st.open)closeD()});
+
+/* ---------- Tablero ---------- */
+const sk=$("sk");
+const drawSk=()=>{
+  const W=sk.clientWidth,H=sk.clientHeight;if(!W)return;
+  if(!pool().some(r=>real(r).length)){sk.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">Aún no hay problemas marcados</text>`;return}
+  const P=pool(),nar=W<640,mids=new Map();
+  const itemCount={};P.forEach(r=>real(r).forEach(x=>itemCount[x]=(itemCount[x]||0)+1));
+  const topItems=Object.entries(itemCount).sort((a,b)=>b[1]-a[1]).slice(0,nar?0:8).map(e=>e[0]);
+  const nodes=new Map(),links=new Map();
+  const node=(id,col,label,full,color)=>{if(!nodes.has(id))nodes.set(id,{id,col,label,full,color,v:0,in:0,out:0});return nodes.get(id)};
+  const link=(a,b,c)=>{const k=a+"|"+b;links.set(k,(links.get(k)||0)+1);if(!links.has(k+"#"))links.set(k+"#",c)};
+  P.forEach(r=>real(r).forEach(x=>{
+    const ci=+x.split(".")[0],c=CATS[ci-1],L=node("L"+ci,0,c.s,c.n,"#3d9bff");
+    const cn=CONS.find(k=>k.n===r.cons)||{n:"Sin dato",c:"var(--dim)"},R=node("R"+cn.n,2,cn.n,cn.n,cn.c);
+    if(nar){link(L.id,R.id,cn.c);return}
+    const mid=topItems.includes(x)?x:"otros",M=node("M"+mid,1,mid==="otros"?"Otros problemas":short(c.it[x.split(".")[1]-1],34),mid==="otros"?"Otros problemas específicos":c.it[x.split(".")[1]-1],"#a3b1ca");
+    link(L.id,M.id,"#3d9bff");link(M.id,R.id,cn.c);
+  }));
+  const L=[...links].filter(([k])=>!k.endsWith("#")).map(([k,v])=>{const [a,b]=k.split("|");return {a:nodes.get(a),b:nodes.get(b),v,c:links.get(k+"#")}});
+  L.forEach(l=>{l.a.out+=l.v;l.b.in+=l.v});nodes.forEach(n=>n.v=Math.max(n.in,n.out));
+  const cols=[0,1,2].map(c=>[...nodes.values()].filter(n=>n.col===c).sort((a,b)=>b.v-a.v)).filter(c=>c.length);
+  const mL=nar?96:150,mR=nar?110:150,gp=8,nw=10,T=cols[0].reduce((t,n)=>t+n.v,0)||1;
+  const k=Math.min(...cols.map(c=>(H-16-gp*(c.length-1))/T));
+  const xs=cols.length===3?[mL,(mL+W-mR)/2-nw/2,W-mR-nw]:[mL,W-mR-nw];
+  cols.forEach((c,ci)=>{const tot=c.reduce((t,n)=>t+n.v*k,0)+gp*(c.length-1);let yy=(H-tot)/2;c.forEach(n=>{n.x=xs[ci];n.y=yy;n.h=Math.max(2,n.v*k);n.oy=n.y;n.iy=n.y;yy+=n.h+gp})});
+  L.sort((p,q)=>p.b.y-q.b.y);
+  let o="";
+  L.forEach((l,i)=>{const h=l.v*k,y0=l.a.oy,y1=l.b.iy;l.a.oy+=h;l.b.iy+=h;const x0=l.a.x+nw,x1=l.b.x,xm=(x0+x1)/2;
+    o+=`<path class="lk" data-tip="${esc(l.a.full)} → ${esc(l.b.full)}\n${l.v} problema${l.v>1?"s":""} marcado${l.v>1?"s":""}" d="M${x0} ${y0}C${xm} ${y0} ${xm} ${y1} ${x1} ${y1}L${x1} ${y1+h}C${xm} ${y1+h} ${xm} ${y0+h} ${x0} ${y0+h}Z" fill="${l.c}" data-o="${l.b.col===2||nar?.32:.16}" fill-opacity="${l.b.col===2||nar?.32:.16}"/>`});
+  nodes.forEach(n=>{o+=`<rect data-tip="${esc(n.full)}\n${n.v} problema${n.v>1?"s":""} marcado${n.v>1?"s":""}" x="${n.x}" y="${n.y}" width="${nw}" height="${n.h}" rx="3" fill="${n.color}"/>`;
+    if(n.h<15&&n.col===1)return;
+    const lx=n.col===0?n.x-8:n.x+nw+8,anc=n.col===0?"end":"start";
+    o+=`<text x="${lx}" y="${n.y+n.h/2+4}" text-anchor="${anc}" style="font-size:12px;fill:${n.col===1?"#a3b1ca":"#eef3fb"};paint-order:stroke;stroke:#0f1727;stroke-width:3px">${esc(n.col===1?n.label:short(n.label,nar?14:24))}</text>`});
+  sk.innerHTML=o;
+  sk.querySelectorAll(".lk").forEach(p=>{p.addEventListener("mouseenter",()=>p.setAttribute("fill-opacity",".6"));p.addEventListener("mouseleave",()=>p.setAttribute("fill-opacity",p.dataset.o))});
+};
+const skRO=new ResizeObserver(drawSk);skRO.observe(sk);
+
+const mxs=$("mx");
+const drawMx=()=>{
+  const W=mxs.clientWidth,H=mxs.clientHeight;if(!W)return;
+  const A=agg(pool()),mL=34,mR=20,mT=20,mB=34,xm=Math.max(1,...A.map(a=>a.n))*1.1,ym=Math.max(1,...A.map(a=>a.vida))*1.15;
+  const X=v=>mL+(W-mL-mR)*v/xm,Y=v=>H-mB-(H-mT-mB)*v/ym,med=k=>{const v=A.map(a=>a[k]).sort((a,b)=>a-b);return (v[4]+v[5])/2};
+  const mx=X(med("n")),my=Y(med("vida"));
+  let o=`<rect x="${mx}" y="${mT}" width="${W-mR-mx}" height="${my-mT}" rx="6" fill="rgba(61,155,255,.10)" stroke="rgba(61,155,255,.35)" stroke-dasharray="3 4"/>
+  <line x1="${mL}" y1="${H-mB}" x2="${W-mR}" y2="${H-mB}" stroke="#374868"/><line x1="${mL}" y1="${mT}" x2="${mL}" y2="${H-mB}" stroke="#374868"/>
+  <text x="${W-mR}" y="${H-10}" text-anchor="end" style="font-size:12px;fill:#a3b1ca">personas →</text>
+  <text x="12" y="${mT+4}" transform="rotate(-90 12 ${mT+4})" text-anchor="end" style="font-size:12px;fill:#a3b1ca">exposición al riesgo →</text>`;
+  A.forEach(a=>{const hot=a.n>=med("n")&&a.vida>=med("vida");o+=`<g data-tip="${esc(a.c.n)}\n${de(a.n,a.total)} personas\n${a.vida} con exposición al riesgo"><circle cx="${X(a.n)}" cy="${Y(a.vida)}" r="13" fill="${hot?"#3d9bff":"#18233a"}" stroke="${hot?"#86c2ff":"#52638a"}" stroke-width="1.5" ${hot?'class="glow"':""}/><text x="${X(a.n)}" y="${Y(a.vida)+4}" text-anchor="middle" style="font:600 11px 'IBM Plex Sans',sans-serif;fill:${hot?"#04101f":"#eef3fb"}">${a.c.id}</text></g>`});
+  mxs.innerHTML=o;
+};
+const mxRO=new ResizeObserver(drawMx);mxRO.observe(mxs);
+
+const countUp=()=>{const red=matchMedia("(prefers-reduced-motion: reduce)").matches;document.querySelectorAll("[data-cu]").forEach(el=>{const v=+el.dataset.cu;if(red){el.textContent=v;return}const t0=performance.now();const f=t=>{const p=Math.min(1,(t-t0)/700);el.textContent=Math.round(v*(1-(1-p)**3));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)})};
+
+const board=()=>{
+  const P=pool(),A=agg(P),N=P.length,sorted=[...A].sort((a,b)=>b.n-a.n),top=sorted[0];
+  $("nResp").textContent=all().length;$("nQr").textContent=all().length;
+  const vida=P.filter(r=>r.vida).length,ndep=new Set(P.map(r=>r.dep)).size;
+  $("kpis").innerHTML=`<div class="pn kp hero1" data-tip="${esc(top.c.n)}"><span>Causa más señalada</span><b><span data-cu="${top.n}">${top.n}</span><small> de ${N}</small></b><small>${N?esc(top.c.s):"Aún sin respuestas"}</small></div>
+  <div class="pn kp" data-tip="Personas incluidas con los filtros actuales."><span>Respuestas</span><b data-cu="${N}">${N}</b><small>${ndep} dependencias</small></div>
+  <div class="pn kp" data-tip="Ejemplos cuya consecuencia fue mayor exposición al riesgo. En el taller se revisan uno por uno los que implicaron riesgo vital."><span>Mayor exposición al riesgo</span><b style="color:var(--hi)" data-cu="${vida}">${vida}</b><small>casos por revisar</small></div>
+  <div class="pn kp" data-tip="Personas que contaron un problema concreto con las cuatro preguntas."><span>Ejemplos documentados</span><b data-cu="${P.filter(r=>r.cons&&r.cons!=="Sin dato").length}">${P.filter(r=>r.cons&&r.cons!=="Sin dato").length}</b><small>con consecuencia</small></div>`;
+  $("origen").textContent=GAS?"Respuestas guardadas en la hoja de cálculo. Se actualiza cada 20 segundos.":"Vista previa con datos de ejemplo: no se guarda nada.";
+  /* Flujo */
+  const cMap={};P.forEach(r=>{if(real(r).length)cMap[r.cons||"Sin dato"]=(cMap[r.cons||"Sin dato"]||0)+1});
+  const topCons=Object.entries(cMap).sort((a,b)=>b[1]-a[1])[0]||["—",0];
+  $("tSk").textContent=`La consecuencia más frecuente: ${topCons[0].toLowerCase()} (${de(topCons[1],N)} casos)`;
+  drawSk();
+  /* Comparativo */
+  const PL=all().filter(byLens),D=DEPS.slice(0,5),tot=PL.length;let best={r:0};
+  const cells=CATS.map(c=>{const g=PL.filter(r=>marks(r,c.id)).length/(tot||1);return {c,g,ds:D.map(d=>{const rs=PL.filter(r=>r.dep===d.v),n=rs.filter(r=>marks(r,c.id)).length,p=rs.length?n/rs.length:0,ratio=g?p/g:0;if(ratio>best.r&&n>=3)best={r:ratio,d,c};return {d,n,of:rs.length,p,hi:ratio>=2&&n>=3}})}});
+  $("tHm").textContent=best.d?`${best.d.n} señala ${best.c.s.toLowerCase()} ${best.r.toFixed(1).replace(".0","")}× más que el conjunto`:"Sin diferencias marcadas entre dependencias";
+  $("hm").innerHTML=`<thead><tr><th></th>${D.map(d=>`<th>${esc(d.v==="CMOE"?"CMOE":d.v==="PC"?"P. Civil":d.n)}</th>`).join("")}</tr></thead><tbody>${cells.map(x=>`<tr><td class="f" title="${esc(x.c.n)}">${esc(x.c.s)}</td>${x.ds.map(d=>{const a=(.06+d.p*.9).toFixed(2);return `<td class="c ${d.hi?"hi":""}" style="background:rgba(61,155,255,${a});color:${d.p>.5?"#04101f":"#eef3fb"}" data-tip="${esc(d.d.n)} · ${esc(x.c.n)}\n${de(d.n,d.of)} personas\nConjunto: ${Math.round(x.g*100)} %">${d.n}</td>`}).join("")}</tr>`).join("")}</tbody>`;
+  /* Pareto */
+  const sum=sorted.reduce((t,a)=>t+a.n,0)||1;let acc=0;const rows=sorted.map(a=>{const b=acc;acc+=a.n;return {a,in:b/sum<.8}});const kk=rows.filter(r=>r.in).length;
+  $("tPar").textContent=`${kk} de 10 familias concentran el 80 %`;
+  $("par").innerHTML=rows.map((r,i)=>`<div class="pr ${r.in?"in":""} ${mine(r.a.c.id)?"me":""}" data-tip="${esc(r.a.c.n)}\n${de(r.a.n,N)} personas"><span class="t">${esc(r.a.c.s)}</span><span class="v">${r.a.n}</span><div class="br"><span style="width:${100*r.a.n/(top.n||1)}%"></span></div></div>${i===kk-1&&kk<10?`<div class="cut">80 %</div>`:""}`).join("");
+  /* Campo vs dirección */
+  const PD=all().filter(byDep),nt=PD.filter(r=>lensOf(r.niv)==="tac").length||1,ne=PD.filter(r=>lensOf(r.niv)==="est").length||1;
+  const gaps=CATS.map(c=>{const f=PD.filter(r=>lensOf(r.niv)==="tac"&&marks(r,c.id)).length/nt,d=PD.filter(r=>lensOf(r.niv)==="est"&&marks(r,c.id)).length/ne;return {c,f,d,g:Math.abs(f-d)}}).sort((a,b)=>b.g-a.g);
+  $("tDb").textContent=`Campo y dirección difieren más en ${gaps[0].c.s.toLowerCase()}`;
+  $("db").innerHTML=gaps.map(x=>{const lo=Math.min(x.f,x.d)*100,hi=Math.max(x.f,x.d)*100;return `<div class="db" data-tip="${esc(x.c.n)}\nCampo: ${Math.round(x.f*100)} %\nDirección: ${Math.round(x.d*100)} %"><span>${esc(x.c.s)}</span><div class="tr"><div class="ln" style="left:${lo}%;width:${hi-lo}%"></div><span class="d f" style="left:${x.f*100}%"></span><span class="d s" style="left:${x.d*100}%"></span></div></div>`}).join("");
+  /* Matriz + ranking */
+  const R=A.map(a=>({...a,p:prioridad(a)})).sort((a,b)=>b.p-a.p);
+  $("tMx").textContent=`El taller empieza por ${R[0].c.s.toLowerCase()}`;
+  $("rk").innerHTML=R.slice(0,6).map(a=>`<li data-tip="${esc(a.c.n)}\n${de(a.n,N)} personas · ${a.vida} con exposición al riesgo\nPrioridad: ${Number(a.p).toFixed(1).replace(".0","")}"><span class="id">${a.c.id}</span><span>${esc(a.c.s)}</span><b>${Number(a.p).toFixed(1).replace(".0","")}</b></li>`).join("");
+  drawMx();
+  if(st.last){const my=CATS.filter(c=>mine(c.id));$("you").style.display="block";$("you").innerHTML=`<b style="color:var(--you)">Tu respuesta ya está en el tablero.</b> ${my.length?`Tus ${my.length} familia${my.length>1?"s":""} aparecen con un punto ámbar.`:"Lo que funcionó también se discute en el taller."}`}
+};
+
+/* ---------- Estado ---------- */
+const refresh=()=>{
+  draw();board();fams();
+  const reales=[...st.items].filter(x=>!x.includes(".x")),cur=val("caso");
+  $("caseOpts").innerHTML=reales.length?reales.map(x=>{const [ci,k]=x.split(".");return `<label class="cd"><input type="radio" name="caso" value="${x}"><span style="font-weight:500;font-size:14px"><span class="chip">${esc(CATS[ci-1].s)}</span>${esc(CATS[ci-1].it[k-1])}</span></label>`}).join(""):`<p class="hint">No marcaste problemas. Puedes enviar tu respuesta así.</p>`;
+  const keep=document.querySelector(`input[name=caso][value="${cur}"]`)||document.querySelector("input[name=caso]");if(keep)keep.checked=true;
+  $("caseForm").hidden=!reales.length;
+  $("m2").textContent=reales.length?`${reales.length} marcado${reales.length>1?"s":""}`:"";
+  $("m1").textContent=st.dep&&st.niv?"✓ Listo":"";
+  const ok=[!!(st.dep&&st.niv),reales.length>0||[...st.items].length>0,!!st.last];
+  ["contexto","causas","evidencia"].forEach((x,i)=>document.querySelector(`#nav a[href="#${x}"]`).classList.toggle("ok",ok[i]));
+  const pct=Math.round(100*((st.dep?1:0)+(st.niv?1:0)+(ok[1]?1:0)+(ok[2]?1:0))/4);
+  $("ringPct").textContent=pct+" %";$("ringArc").setAttribute("stroke-dashoffset",113*(1-pct/100));
+};
+
+$("depOpts").addEventListener("change",e=>{st.dep=e.target.value;$("mesaBox").hidden=st.dep!=="CMOE";$("otraBox").hidden=st.dep!=="OTRA";refresh()});
+$("nivOpts").addEventListener("change",e=>{st.niv=e.target.value;refresh()});
+$("noProb").addEventListener("change",refresh);
+const seg=(id,key)=>$(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st[key]=b.dataset.v;$(id).querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));st.sel=0;refresh()});
+seg("fLens","lens");seg("fDep","fdep");
+$("send").addEventListener("click",()=>{
+  const miss=[!st.dep&&"dependencia",!st.niv&&"nivel",!st.items.size&&!$("noProb").checked&&"marcar un problema o «No observé problemas»"].filter(Boolean);
+  if(miss.length){$("sendMsg").innerHTML=`<span class="err">Falta: ${esc(miss.join(", "))}</span>`;return}
+  const items=[...st.items],con=items.some(x=>!x.includes(".x"));
+  const r={folio,dep:st.dep,mesa:st.dep==="CMOE"?$("mesa").value:"",otraDep:st.dep==="OTRA"?$("otra").value:"",niv:st.niv,items,sinProblemas:$("noProb").checked,otros:st.otros,
+    caso:con?val("caso"):"",donde:con?$("evDonde").value:"",cuando:con?$("evCuando").value:"",esperado:con?$("evEsp").value:"",cons:(con&&val("cons"))||"Sin dato",registro:con?$("evReg").value:""};
+  r.vida=r.cons===RIESGO;
+  const done=()=>{MINE.push(r);st.last=folio;$("sendMsg").textContent="";$("send").textContent="Respuesta enviada";go("tablero");refresh()};
+  $("send").disabled=true;
+  if(!GAS){done();return}
+  $("sendMsg").textContent="Guardando…";
+  google.script.run.withSuccessHandler(done).withFailureHandler(()=>{$("send").disabled=false;$("sendMsg").innerHTML='<span class="err">No se guardó. Revisa tu conexión e inténtalo otra vez.</span>'}).guardar(r);
+});
+
+const VIEWS=["inicio","contexto","causas","evidencia","tablero"];
+const go=v=>{const ok=VIEWS.includes(v)?v:"inicio",res=ok==="tablero";
+  document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+ok));
+  document.querySelectorAll("#nav a").forEach(a=>{if(a.getAttribute("href")==="#"+ok)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  document.querySelector(".board").style.display=res?"":"none";$("pills").style.display=res?"":"none";
+  hideTip();scrollTo(0,0);
+  if(res)requestAnimationFrame(()=>{draw();drawSk();drawMx();countUp()});
+};
+/* Apps Script vive dentro de un iframe: los enlaces #ancla se manejan aquí */
+document.addEventListener("click",e=>{const a=e.target.closest('a[href^="#"]');if(a){e.preventDefault();go(a.getAttribute("href").slice(1))}});
+const showQR=url=>{if(!url||!window.QRCode)return;$("qr").textContent="";new QRCode($("qr"),{text:url,width:180,height:180});$("qrUrl").textContent=url};
+let firma="";
+const cargar=()=>google.script.run.withSuccessHandler(d=>{const f=JSON.stringify(d);if(f===firma)return;firma=f;REMOTE=d;if(!st.open)refresh()}).leer();
+if(GAS){google.script.run.withSuccessHandler(showQR).urlApp();cargar();setInterval(cargar,20000)}
+go("inicio");refresh();
+}
+</script>
+</body>
+</html>
