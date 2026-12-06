@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ishikawa en vivo · Lluvias del 1 de diciembre · Tijuana</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+/* VOICE una presentación práctica: cifras grandes, una pregunta por pantalla, casi sin texto
+   IDEA el pescado (Ishikawa) es el formulario y también el resultado; el método queda implícito
+   PICTURE crema, tinta, naranja bombero y azul lluvia; rojo solo para riesgo */
+:root{--bg:#f5f2ec;--ink:#14151a;--mut:#6b6b72;--card:#fff;--line:#e4dfd5;--acc:#c8102e;--rain:#b3ab9b;--risk:#9b0c24;--navy:#14151a;--ok:#2f7d4f}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;padding-bottom:84px}
+em{font-style:normal;color:var(--acc)}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{position:sticky;top:0;z-index:20;background:rgba(245,242,236,.94);backdrop-filter:blur(8px);display:flex;align-items:center;gap:12px;justify-content:space-between;padding:12px 18px;font-size:13px;border-bottom:1px solid var(--line)}
+.top b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dots{display:flex;gap:6px}
+.dots button{width:22px;height:8px;border-radius:5px;border:0;background:#d6d0c4;padding:0;transition:.25s}
+.dots button.on{width:38px;background:var(--ink)}
+.dots button.done{background:#8d887c}
+#cnt{color:var(--mut);white-space:nowrap}
+main{max-width:1000px;margin:0 auto;padding:22px 18px}
+.sl{display:none;animation:in .35s ease both}
+.sl.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.kick{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:0 0 6px}
+h1,h2{font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:0 0 10px}
+h1{font-size:clamp(32px,6vw,52px)}
+h2{font-size:clamp(26px,4.4vw,38px)}
+h3{font-size:15px;font-weight:600;margin:0 0 4px}
+.lead{color:var(--mut);margin:0 0 18px;max-width:640px;font-size:17px}
+.hint{color:var(--mut);font-size:13px;margin:0 0 10px}
+.src{color:var(--mut);font-size:12px;margin-top:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin-bottom:14px}
+.big{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:760px){.big{grid-template-columns:repeat(3,1fr)}}
+.big .card{margin:0}
+.num{font-size:clamp(46px,8vw,68px);font-weight:700;letter-spacing:-.03em;line-height:1;color:var(--acc)}
+.num small{font-size:.5em;color:var(--ink);margin-left:4px;font-weight:600;letter-spacing:0}
+.big p{margin:8px 0 0}
+.grid2{display:grid;gap:14px}
+@media(min-width:860px){.grid2{grid-template-columns:1fr 1fr}}
+.grid2 .card{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-size:14px;display:inline-flex;gap:8px;align-items:center}
+.chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip b{font-weight:600;opacity:.7}
+.btn{border:0;background:var(--ink);color:#fff;border-radius:999px;padding:13px 24px;font-weight:600;font-size:16px}
+.btn.o{background:transparent;color:var(--ink);border:1.5px solid #bdb7aa}
+.btn[disabled]{opacity:.35;cursor:not-allowed}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(245,242,236,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.nav>div{max-width:1000px;margin:0 auto;width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px}
+#mid{font-size:13px;color:var(--mut);text-align:center;flex:1}
+#mid.warn{color:var(--acc);font-weight:600}
+svg text{font-family:inherit}
+/* ilustraciones */
+.art{display:block;width:100%;height:auto;border-radius:12px;background:#f7f4ee;margin:0 0 12px}
+.drop{stroke:#9d9a93;stroke-width:1.3;stroke-linecap:round;animation:rain .8s linear infinite}
+@keyframes rain{from{transform:translate(0,-26px)}to{transform:translate(-14px,120px)}}
+.pole{transform-origin:0 0;animation:fall 5.4s ease-in infinite}
+@keyframes fall{0%{opacity:0;transform:rotate(0)}6%{opacity:1;transform:rotate(0)}34%{transform:rotate(0)}46%{transform:rotate(calc(var(--r)*.35))}58%{transform:rotate(var(--r))}62%{transform:rotate(calc(var(--r)*.93))}66%,86%{transform:rotate(var(--r));opacity:1}100%{transform:rotate(var(--r));opacity:0}}
+.dash{animation:road .5s linear infinite}
+@keyframes road{to{stroke-dashoffset:-20}}
+.sir{animation:blink .7s steps(2) infinite}
+@keyframes blink{50%{opacity:.15}}
+/* hora y mapa */
+#map{height:340px;border-radius:12px;overflow:hidden;background:#f1eee6;z-index:0}
+.orig{display:block;font-weight:400;color:var(--mut);font-size:13px;line-height:1.35;margin-top:3px}
+.q4{margin:18px 0 4px;font-size:16px}
+.hb{cursor:pointer}
+.hb:hover rect.v{filter:brightness(1.1)}
+.col{display:grid;grid-template-columns:150px 1fr 28px;gap:10px;align-items:center;font-size:14px;padding:5px 0;border:0;background:none;width:100%;text-align:left}
+.col .tr{height:10px;background:#efeae0;border-radius:6px;overflow:hidden}
+.col .tr i{display:block;height:100%;background:var(--rain);border-radius:6px;transition:width .4s}
+.col[aria-pressed=true] .tr i{background:var(--acc)}
+.col[aria-pressed=true]{font-weight:600}
+.col span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.col span:last-child{text-align:right;font-weight:600}
+/* quién */
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+@media(min-width:640px){.tiles{grid-template-columns:repeat(3,1fr)}}
+.tile{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:16px;text-align:left}
+.tile b{display:block;font-size:26px;letter-spacing:-.02em;line-height:1.1}
+.tile span{font-size:14px;color:var(--mut)}
+.tile[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.tile[aria-pressed=true] span{color:#cfcabd}
+.rows{display:grid;gap:8px;margin-bottom:14px}
+.row{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 16px;text-align:left;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.row b{font-weight:600}.row span{color:var(--mut);font-size:14px}
+.row[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}.row[aria-pressed=true] span{color:#cfcabd}
+input[type=text],select,textarea{width:100%;font:inherit;border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;background:#fff;margin-bottom:10px}
+textarea{min-height:70px;resize:vertical}
+.qr{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+#qr{background:#fff;padding:6px;border-radius:10px;border:1px solid var(--line);min-width:100px;min-height:100px;display:grid;place-items:center;font-size:12px;color:var(--mut);text-align:center}
+.qr .num{font-size:56px}
+/* pescado */
+.fish{display:block;position:relative;margin:6px 0 14px;padding-left:16px;border-left:4px solid var(--ink)}
+.fish .head{background:var(--navy);color:#fff;border-radius:14px;padding:12px 16px;margin:0 0 12px -16px;font-weight:600;font-size:15px;line-height:1.25}
+.fish .head small{display:block;font-weight:400;color:#c9c4b8;margin-top:3px;font-size:12px}
+.fish .spine{display:none}
+.t{position:relative;display:block;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:11px 12px;margin:0 0 10px;transition:.2s;min-height:68px}
+.t::before{content:"";position:absolute;left:-18px;top:50%;width:14px;height:3px;background:var(--ink)}
+.t:hover{border-color:var(--ink);transform:translateY(-1px)}
+.t svg{width:26px;height:26px;stroke:var(--ink);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block;margin-bottom:6px}
+.t .nm{display:block;font-weight:600;font-size:14px;line-height:1.2;padding-right:30px}
+.t .bd{position:absolute;right:10px;top:10px;min-width:24px;height:24px;border-radius:12px;background:#efeae0;color:var(--mut);font-size:12px;font-weight:700;display:grid;place-items:center;padding:0 6px}
+.t.has{border-color:var(--acc);background:#fdeceb}
+.t.has .bd{background:var(--acc);color:#fff}
+.t.cl{border-color:#bdb7aa;background:#f1eee6}
+.t .bar{position:absolute;left:12px;bottom:7px;height:5px;background:var(--rain);border-radius:3px;transition:width .5s;min-width:0}
+.t.top1{border-color:var(--acc)}
+.t.top1 .bar{background:var(--acc)}
+.t.sel{outline:3px solid var(--ink);outline-offset:1px}
+.t .you{position:absolute;right:10px;bottom:10px;width:9px;height:9px;border-radius:50%;background:var(--acc)}
+@media(min-width:760px){
+ .fish{display:grid;grid-template-columns:repeat(5,1fr) 150px;grid-template-rows:auto 16px auto;column-gap:10px;padding-left:0;border-left:0}
+ .fish .t{grid-column:var(--c);grid-row:var(--r);margin:0}
+ .fish .t::before{left:50%;top:auto;width:3px;height:14px;margin-left:-1px}
+ .fish .t[style*="--r:1"]::before{bottom:-15px}
+ .fish .t[style*="--r:3"]::before{top:-15px}
+ .fish .spine{display:block;grid-column:1/6;grid-row:2;align-self:center;height:4px;background:var(--ink);border-radius:2px;position:relative}
+ .fish .spine::after{content:"";position:absolute;right:-10px;top:-5px;border:7px solid transparent;border-left:12px solid var(--ink);border-right:0}
+ .fish .head{grid-column:6;grid-row:1/4;margin:0;display:flex;flex-direction:column;justify-content:center;border-radius:60px 18px 18px 60px;padding:14px 18px 14px 28px;font-size:16px}
+ .t{min-height:92px}
+}
+.none{display:flex;gap:10px;align-items:center;background:#fff;border:1.5px dashed #bdb7aa;border-radius:14px;padding:12px 16px;font-size:15px}
+.none input{width:20px;height:20px;accent-color:var(--ink)}
+/* hoja con los problemas */
+#sheet{position:fixed;inset:0;z-index:50;background:rgba(20,21,26,.5);display:none;align-items:flex-end;justify-content:center}
+#sheet.on{display:flex}
+.pan{background:var(--bg);width:100%;max-width:640px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 18px 22px;animation:up .28s ease both}
+@media(min-width:760px){#sheet{align-items:center}.pan{border-radius:22px;max-height:84vh}}
+@keyframes up{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.pan h3{font-size:22px;margin:0}
+.it{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:4px 12px;margin-bottom:8px}
+.it:has(input:checked){border-color:var(--acc);background:#fdeceb}
+.it label{display:flex;gap:12px;align-items:center;padding:10px 0;cursor:pointer;font-weight:500;font-size:16px}
+.it input[type=checkbox]{appearance:none;flex:none;width:44px;height:26px;border-radius:13px;background:#d6d0c4;position:relative;transition:.2s;margin:0}
+.it input[type=checkbox]::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.it input[type=checkbox]:checked{background:var(--acc)}
+.it input[type=checkbox]:checked::after{left:21px}
+.q{border:0;background:none;color:var(--mut);font-size:12px;text-decoration:underline;padding:6px}
+.doc{grid-column:1/3;margin:0 0 10px;color:var(--mut);font-size:13px;border-top:1px dashed var(--line);padding-top:8px}
+.sep{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:16px 0 8px}
+.pan .btn{width:100%;margin-top:6px}
+/* consecuencias y resultados */
+.cons{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:640px){.cons{grid-template-columns:repeat(3,1fr)}}
+.cn{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:14px 14px 14px 18px;text-align:left;font-weight:600;border-left:8px solid var(--c)}
+.cn[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink);border-left-color:var(--c)}
+.pick{display:grid;gap:8px;margin-bottom:16px}
+.pk{display:flex;gap:10px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:11px 14px;cursor:pointer}
+.pk:has(input:checked){border-color:var(--ink);background:#f1eee6}
+.pk input{accent-color:var(--ink);width:18px;height:18px}
+.pk small{color:var(--mut);display:block;font-size:12px}
+details.ej{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:14px 0}
+details.ej summary{cursor:pointer;font-weight:600}
+details.ej label{display:block;font-weight:600;font-size:14px;margin:12px 0 6px}
+.err{color:var(--risk);font-weight:600;font-size:14px}
+.sending{margin-top:14px}
+.hero{background:var(--navy);color:#fff;border-radius:20px;padding:18px 20px;margin-bottom:14px}
+.hero h2{color:#fff;font-size:clamp(22px,3.6vw,30px)}
+.hero p{margin:0;color:#c9c4b8;font-size:14px}
+.you-note{background:#fdeceb;border:1px solid #f0c6c0;border-radius:14px;padding:11px 16px;margin-bottom:14px;font-size:14px}
+.pb{display:grid;grid-template-columns:1fr 46px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.pb .tr{height:9px;background:#efeae0;border-radius:6px;overflow:hidden;margin-top:4px}
+.pb .tr i{display:block;height:100%;background:var(--rain);border-radius:6px}
+.pb.hot .tr i{background:var(--acc)}
+.it label{align-items:flex-start}.it input[type=checkbox]{margin-top:2px}
+.pb b{text-align:right}
+.seg{display:flex;height:22px;border-radius:11px;overflow:hidden;margin:8px 0}
+.seg i{display:block;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut)}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+#tip{position:fixed;z-index:80;pointer-events:none;background:var(--ink);color:#fff;border-radius:10px;padding:8px 11px;font-size:13px;max-width:260px;display:none;line-height:1.35;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- tema rojo (misma paleta del tablero de Bomberos) ---------- */
+:root{--bg:#fbf7f2;--ink:#2a1a17;--mut:#6f5f5a;--line:#e6dbd3;--acc:#c8102e;--risk:#9b0c24;--navy:#9b0c24;--rain:#c9b8ad;--rojo:#c8102e;--rojo-osc:#9b0c24;--chip:#f4ece5;--slate:#46627f}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+h1,h2,.num,.pan h3{font-family:Georgia,"Times New Roman",serif}
+.top{background:linear-gradient(135deg,#c8102e,#9b0c24);color:#fff;border-bottom:0;backdrop-filter:none}
+.top .dots button{background:rgba(255,255,255,.35)}.top .dots button.on{background:#fff}.top .dots button.done{background:rgba(255,255,255,.75)}
+#cnt{color:#ffd9de}
+.card{border-top:3px solid var(--rojo)}
+.chip[aria-pressed=true],.tile[aria-pressed=true],.row[aria-pressed=true],.cn[aria-pressed=true]{background:var(--rojo);border-color:var(--rojo);color:#fff}
+.tile[aria-pressed=true] span,.row[aria-pressed=true] span{color:#ffe3e6}
+.btn{background:var(--rojo)}.btn.o{background:transparent;color:var(--ink)}
+.hero,.fish .head{background:linear-gradient(135deg,#c8102e,#9b0c24)}
+.hero p,.fish .head small{color:#ffd9de}
+.pk:has(input:checked){border-color:var(--rojo);background:#fdeceb}
+.pk input,.none input{accent-color:var(--rojo)}
+.nav{background:rgba(251,247,242,.96)}
+.pb .tr i,.col .tr i,.t .bar{background:#c9b8ad}.pb.hot .tr i,.t.top1 .bar{background:var(--rojo)}
+.art{background:#f6efe8}.drop{stroke:#8da0b3}
+.sep,.kick{color:var(--rojo)}
+.sep{color:var(--mut)}
+.t.sel{outline-color:var(--ink)}
+.top1{display:grid;gap:16px;margin-bottom:16px}
+@media(min-width:760px){.big .card:first-child{grid-column:1/-1}}
+.est{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:13px;color:var(--mut)}
+.est .pill{background:var(--chip);border-radius:999px;padding:4px 11px;color:var(--ink)}
+.est .pill b{font-weight:700}
+.corner{padding:12px 14px;margin:0;font-size:13px}
+.corner h3{font-size:13px;margin:0 0 6px;color:var(--rojo-osc)}
+.corner ol{list-style:none;margin:0;padding:0}
+.corner li{display:grid;grid-template-columns:1fr auto;gap:0 8px;padding:3px 0;border-top:1px solid var(--line)}
+.corner li:first-child{border-top:0}
+.corner li b{font-weight:600}
+.corner li span{color:var(--mut);font-size:12px}
+.corner li em{font-style:normal;font-weight:700;color:var(--rojo);font-family:Georgia,serif;font-size:16px;grid-row:1/3;grid-column:2;align-self:center}
+.ctl{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:12px 16px;margin-bottom:14px}
+.ctl .btn{padding:10px 20px;font-size:15px;min-width:140px}
+input[type=range]{flex:1;min-width:160px;accent-color:var(--rojo);padding:0;border:0;margin:0;background:none;width:auto}
+#tlab{font-weight:600;min-width:110px;text-align:right}
+.rainL{image-rendering:pixelated}
+.leaflet-tooltip.cl{background:rgba(255,255,255,.9);border:0;box-shadow:0 1px 4px rgba(0,0,0,.2);font-size:11px;font-weight:700;color:#2a1a17;padding:1px 6px}
+.leaflet-tooltip.cl:before{display:none}
+.lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mut);margin-top:8px}
+.lg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<header class="top"><b>Tijuana · Lluvias del 1 de diciembre</b><div class="dots" id="dots" aria-label="Pantallas"></div><span id="cnt"></span></header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="tk" viewBox="0 0 30 17"><rect x="1" y="3" width="18" height="10" rx="2" fill="#c8102e"/><path d="M19 6h5.5l4 4v3H19z" fill="#14151a"/><path d="M3 6.5h14" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".85"/><circle cx="7" cy="14" r="2.4" fill="#14151a" stroke="#fff" stroke-width=".8"/><circle cx="23" cy="14" r="2.4" fill="#14151a" stroke="#fff" stroke-width=".8"/><circle class="sir" cx="21" cy="4.4" r="1.6" fill="#fff"/></symbol></defs></svg>
+<main>
+
+<section class="sl" id="s0">
+  <div class="top1">
+    <div>
+      <p class="kick">Tijuana · 1 de diciembre de 2026</p>
+      <h1>Una lluvia que puso a prueba a toda <em>Tijuana</em></h1>
+      <p class="lead">Tijuana ya vivió inundaciones graves en 1993, y esta lluvia volvió a poner a prueba la respuesta. Lo que atendió Bomberos en su primer turno da una idea de lo ocurrido; ahora queremos entender por qué falló cada cosa, para corregir la causa y no solo el síntoma.</p>
+      <div class="est" id="est"></div>
+    </div>
+  </div>
+  <div class="big" id="big"></div>
+  <p class="src">Fuente: servicios de bomberos de Tijuana, turno PRIMERO (tablero de servicios). Cifras agrupadas, sin domicilios.</p>
+</section>
+
+<section class="sl" id="s1">
+  <p class="kick">Cómo avanzó el día</p>
+  <h2>Así avanzó la lluvia y así se acumuló el trabajo</h2>
+  <p class="lead" id="sum"></p>
+  <div class="card ctl"><button class="btn" id="play">Reproducir el día</button><input type="range" id="tl" min="0" max="47" value="14" aria-label="Hora del día"><span id="tlab"></span></div>
+  <div class="grid2">
+    <div class="card"><h3>¿Dónde llovió y dónde se atendió?</h3><p class="hint">Más grande y más fuerte el círculo, más servicios acumulados.</p><div id="map" role="region" aria-label="Mapa de lluvia, estaciones y servicios"></div>
+      <div class="lg"><span><i style="background:#7ea3c4"></i>Lluvia estimada</span><span><i style="background:#c8102e"></i>Servicios acumulados</span><span><i style="background:#2a1a17"></i>Estaciones</span></div></div>
+    <div class="card"><h3>Lluvia y servicios, hora por hora</h3><p class="hint">Toque una hora para verla en el mapa.</p><svg id="chart" viewBox="0 0 560 300" width="100%" role="img" aria-label="Lluvia estimada y servicios por hora"></svg></div>
+  </div>
+  <p class="src">Lluvia: estimación satelital NASA IMERG, promedio sobre la zona urbana de Tijuana (resolución de unos 10 km); no sustituye a los pluviómetros. Servicios: tablero de Bomberos, turno PRIMERO, 1 y 2 de diciembre.</p>
+</section>
+
+<section class="sl" id="s2">
+  <p class="kick">Su respuesta · 1 de 3 · anónima</p>
+  <h2>¿Quién es usted?</h2>
+  <p class="lead">Así sabremos desde dónde se ve cada problema. No pedimos nombre ni correo.</p>
+  <div class="tiles" id="dep"></div>
+  <div id="otraBox" hidden><select id="otraSel" aria-label="Otra dependencia"></select><input type="text" id="otra" maxlength="80" placeholder="¿Cuál dependencia?" hidden></div>
+  <h3 style="margin-top:8px">¿Cuál es su nivel?</h3>
+  <div class="rows" id="niv"></div>
+  <div class="card qr"><div id="qr">QR</div><div><div class="num" id="cnt2">0</div><p style="margin:6px 0 0">respuestas hasta ahora. Escanee el código para responder desde su celular.</p></div></div>
+</section>
+
+<section class="sl" id="s3">
+  <p class="kick">Su respuesta · 2 de 3</p>
+  <h2>¿Dónde falló la respuesta?</h2>
+  <p class="lead">¿Qué problemas observó directamente o encontró en los registros operativos de su área? Toque un tema y marque todos los que correspondan.</p>
+  <div class="fish" id="fishF"></div>
+  <label class="none"><input type="checkbox" id="noProb"> No observé problemas en ningún tema</label>
+  <p class="hint" style="margin-top:10px">Marque solo lo que vio directamente o consta en los registros de su área.</p>
+</section>
+
+<section class="sl" id="s4">
+  <p class="kick">Su respuesta · 3 de 3</p>
+  <h2>Cuéntenos uno de esos problemas</h2><p class="hint">Estas preguntas ayudan a comprobar el hecho. Puede dejarlas en blanco.</p>
+  <div id="s4body"></div>
+  <div class="sending"><button class="btn" id="send">Enviar mi respuesta</button> <span id="sendMsg"></span></div>
+</section>
+
+<section class="sl" id="s5">
+  <p class="kick">Resultados en vivo</p>
+  <div class="hero"><h2 id="rt">Aún no hay respuestas</h2><p id="rs"></p></div>
+  <div id="you"></div>
+  <div class="chips" id="rdep"></div>
+  <div class="fish" id="fishL"></div>
+  <div class="card" id="detail"></div>
+  <div class="grid2">
+    <div class="card"><h3>Lo que más se repite</h3><div id="top"></div></div>
+    <div class="card"><h3>Qué provocó</h3><div id="consB"></div></div>
+  </div>
+</section>
+</main>
+
+<footer class="nav"><div><button class="btn o" id="prev">Anterior</button><span id="mid"></span><button class="btn" id="next">Siguiente</button></div></footer>
+
+<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="pan" id="pan"></div></div>
+<div id="tip"></div>
+
+<script>
+/* Conexión con la hoja sin enviar las cuentas de Google del navegador */
+(()=>{const API="https://script.google.com/macros/s/AKfycby5HFbYy9szEOLhZI_qeIe4XG5USgb0bfs9H-_9ZcajKSADXVoujXBElxPCMXhjItT3/exec";
+const pedir=(url,opt)=>fetch(url,Object.assign({credentials:"omit",redirect:"follow"},opt)).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+const run=(ok,ko)=>({withSuccessHandler:f=>run(f,ko),withFailureHandler:f=>run(ok,f),
+  leer:()=>pedir(API+"?api=leer&t="+Date.now()).then(ok).catch(ko),
+  guardar:r=>pedir(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(r)}).then(d=>{if(!d.ok)throw new Error("rechazada");ok(true)}).catch(ko),
+  urlApp:()=>ok(location.origin+location.pathname)});
+window.google={script:{get run(){return run(()=>{},()=>{})}}};})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const GAS=typeof google!=="undefined"&&!!(google.script&&google.script.run);
+
+/* ---------- Datos de Bomberos: turno PRIMERO. Solo hora, tipo, colonia y zona de ~500 m ---------- */
+const CAT=[{n:"Lluvias y afectaciones",c:"#2b7a9b"},{n:"Incendios",c:"#c8102e"},{n:"Fugas de gas",c:"#e8a317"},{n:"Emergencias médicas",c:"#c2255c"},{n:"Otros servicios",c:"#868e96"}];
+const ROWS=[[8,1,32.5,-117.015,"Herradura Sur","Casa o edificio",1],[8,4,32.495,-117.015,"Herradura Sur","Apoyo a otra estación",0],[8,0,32.465,-116.96,"La Esperanza","Árboles caídos",5],[8,0,32.47,-116.955,"Reforma","Árboles caídos",5],[8,0,null,null,"Xicoténcatl  Leyva Aleman (Le)","Postes y cables",6],[9,3,32.495,-116.9,"Baja Maq el Águila","Traslados",8],[9,0,32.49,-117.0,"Hacienda Agua Caliente","Árboles caídos",2],[9,4,32.49,-117.065,"Pedregal de Santa Julia","Apoyo a otra estación",7],[9,1,32.51,-117.045,"México","Basura y vegetación",0],[9,0,null,null,"Xicoténcatl  Leyva Aleman (Le)","Postes y cables",6],[9,4,32.46,-116.86,"Cañadas del Florido","Servicio cancelado",3],[9,1,32.535,-116.985,"Lomas Taurinas","Casa o edificio",17],[9,1,32.49,-117.065,"Pedregal de Santa Julia","Casa o edificio",6],[9,0,32.48,-116.98,"Camino VerDe","Postes y cables",2],[10,0,32.515,-117.01,"Aviación","Otros rescates",0],[10,0,null,null,"AGUA CALIENTE","Electrocutados",1],[10,4,32.53,-117.125,"Playas de Tijuana Sección Monumental","Apoyo a otra corporación",10],[10,1,32.465,-116.955,"Reforma","Casa o edificio",5],[10,0,32.495,-116.975,"Sonoita","Bardas en riesgo",2],[10,0,32.535,-117.065,"Alemán","Postes y transformadores",0],[10,0,null,null,"Obrera Tercera Sección","Postes y cables",6],[11,3,32.44,-117.04,"Pórticos de San Antonio","Caídas",12],[11,0,null,null,"Obrera Tercera Sección","Postes y cables",6],[11,3,32.49,-116.87,"El Dorado Residencial","Otras medicas",11],[11,3,32.515,-116.945,"Alamar","Accidentes viales",2],[11,4,32.44,-117.04,"Pórticos de San Antonio","Apoyo a otra estación",0],[11,1,32.52,-116.95,"Valle Redondo","Vehículo",16],[11,0,32.44,-116.97,"Lomas de San Martin","Postes y cables",5],[11,0,32.515,-117.065,"Ciudad Jardín","Árboles caídos",7],[11,0,32.515,-116.985,"20 de Noviembre","Postes y cables",2],[12,4,32.465,-116.955,"Reforma","Conato en casa",5],[12,0,32.545,-116.945,"Garita de Otay","Caída de anuncios",4],[12,0,32.505,-117.085,"Vista Encantada","Bardas en riesgo",6],[12,0,32.535,-117.075,"Soler","Árboles caídos",7],[12,0,32.535,-117.045,"Zona Norte","Árboles caídos",0],[12,0,32.53,-117.04,"Zona Centro","Árboles caídos",0],[12,0,32.485,-116.915,"Bugambilias","Postes y cables",8],[12,0,32.5,-116.99,"Lomas de Agua Caliente","Postes y cables",2],[12,3,32.54,-116.995,"Aeropuerto","Paro cardiorrespiratorio",17],[12,0,32.52,-117.075,"Las Palmeras","Postes y cables",7],[12,4,32.515,-116.995,"20 de Noviembre","Apoyo a otra estación",0],[12,0,32.515,-116.995,"20 de Noviembre","Inundación",2],[13,0,32.48,-117.025,"Jardines del Rubí","Árboles caídos",6],[13,0,32.48,-116.93,"Río Tijuana 3a Etapa","Rescate acuático",8],[13,0,32.53,-117.04,"Zona Centro","Personas encerradas",0],[13,4,32.51,-116.975,"Los Españoles","Conato en comercio",2],[13,0,null,null,"RESD. DEL BOSQUE","Árboles caídos",11],[13,4,32.535,-117.035,"Zona Centro","Apoyo a otra estación",1],[13,0,32.505,-117.065,"Artesanal","Otros de lluvia",7],[13,0,32.51,-117.12,"Playas de Tijuana Sección Costa de Oro","Árboles caídos",10],[13,4,32.51,-116.99,"20 de Noviembre","Conato",2],[13,0,null,null,"Obrera Tercera Sección","Inundación",6],[13,0,32.51,-116.98,"López","Otros rescates",2],[14,0,32.53,-116.985,"Tomas Aquino","Inundación",17],[14,0,32.495,-116.97,"Sonoita","Otros rescates",2],[14,2,32.535,-117.04,"Zona Centro","Otras causas",0],[14,0,32.515,-117.02,"Gabilondo","Otros rescates",1],[14,4,32.475,-116.8,"Maclovio Rojas Márquez","Apoyo a otra estación",3],[14,0,32.515,-117.02,"Gabilondo","Inundación",0],[14,0,32.515,-117.02,"Gabilondo","Inundación",0],[14,4,null,null,"FRANCISCO VILLA","Labor social",7],[14,0,32.445,-117.02,"La Gloria","Inundación",12],[14,0,32.47,-116.815,"Maclovio Rojas Márquez","Inundación",13],[14,3,32.525,-117.1,"Lázaro CárDenas","Pacientes enfermos",10],[14,0,null,null,"EL MIRADOR LA MESA","Otros rescates",2],[14,0,32.5,-116.91,"Loma Dorada","Rescate acuático",8],[14,0,32.54,-117.05,"Zona Norte","Inundación",0],[14,0,32.49,-117.035,"El Rubí","Inundación",6],[14,0,32.525,-116.985,"Anexa Buena Vista","Inundación",17],[14,0,32.47,-116.92,"Libramiento (Zona Ao)","Corto circuito",5],[14,1,32.46,-116.835,"El Refugio","Casa o edificio",13],[15,0,32.51,-116.97,"Alfonso Corona del Rosal","Otros rescates",2],[15,0,32.53,-117.0,"Empleado Postal","Inundación",17],[15,0,null,null,"Valle Vista Segunda Sección","Evacuaciones",4],[15,0,null,null,"Manuel PareDes I","Inundación",7],[15,0,null,null,"MURUA MARTINEZ","Rescate acuático",6],[15,0,32.52,-116.9,"Buenos Aires Norte","Rescate acuático",8],[15,0,null,null,"","Inundación",13],[16,0,32.495,-116.965,"Gas y Anexas","Postes y cables",2],[16,0,32.51,-117.02,"Chula Vista","Deslaves y derrumbes",6],[16,0,32.525,-116.945,"Delicias","Postes y cables",18],[16,2,32.51,-117.02,"Chula Vista","En mina",1],[16,0,32.535,-117.045,"Zona Norte","Inundación",0],[16,0,32.51,-116.98,"Anexa 20 de Noviembre","Otros rescates",2],[16,3,null,null,"EL GANDUL","Accidentes viales",16],[16,0,32.52,-116.935,"Valle Vista Segunda Sección","Evacuaciones",4],[16,0,32.445,-117.105,"San Antonio del Mar","Postes y cables",10],[16,0,32.47,-116.935,"México Lindo","Postes y transformadores",9],[16,3,32.47,-116.955,"Reforma","Accidentes viales",5],[16,0,32.485,-116.98,"Camino VerDe","Inundación",5],[17,2,32.515,-116.735,"Villa del Campo","En mina",16],[17,0,32.53,-117.02,"Zona Urbana Río Tijuana","Inundación",0],[17,0,null,null,"VIA RAPIDA PONIENTE","Inundación",9],[18,0,32.515,-116.945,"Alamar","Otros rescates",2],[18,0,null,null,"DEL RIO PARTE ALTA","Inundación",17],[18,0,32.505,-117.04,"Guadalajara","Deslaves y derrumbes",0],[18,0,32.475,-116.84,"La Morita","Inundación",13],[18,0,32.48,-117.085,"El Monte","Postes y cables",6],[18,4,32.465,-116.91,"La Campina","Servicio cancelado",3],[18,3,32.54,-116.925,"Nueva Tijuana","Accidentes viales",4],[18,0,32.47,-116.935,"Pinos de Narez","Inundación",9],[18,0,32.48,-116.955,"Plan de Iguala","Otros rescates",5],[18,1,32.535,-116.92,"Ciudad Industrial","Vehículo",17],[18,0,null,null,"EJIDO LAZARO CARDENAS","Otros rescates",18],[18,4,null,null,"","Servicio cancelado",3],[18,0,32.495,-116.965,"Gas y Anexas","Electrocutados",2],[18,4,null,null,"VILLA DEL SOL 4TA. SECCION","Explosiones",11],[19,4,32.53,-116.92,"Ciudad Industrial","Apoyo a otra estación",4],[19,0,32.485,-117.08,"Flores Magón","Postes y cables",6],[19,4,32.52,-117.115,"Playas de Tijuana Sección Jardines","Labor social",10],[19,0,null,null,"Francisco Zarco","Otros de lluvia",12],[19,3,32.52,-116.985,"Buena Vista","Accidentes viales",2],[19,3,32.51,-116.95,"Alamar","Accidentes viales",4],[19,0,32.535,-117.06,"Castillo","Deslaves y derrumbes",1],[19,4,null,null,"Los Girasoles","Olor a gas",13],[19,4,null,null,"","Servicio cancelado",3],[19,0,32.495,-117.02,"Tejamen","Otros rescates",0],[19,4,32.535,-117.12,"Playas de Tijuana Sección Monumental","Apoyo a otra estación",10],[20,0,null,null,"CARRETERA LIBRE A ROSARITO","Bardas en riesgo",12],[20,0,32.47,-117.1,"Granjas Familiares Esperanza","Postes y cables",10],[20,0,32.45,-117.0,"Lagunitas","Inundación",5],[20,0,32.525,-117.02,"Zona Urbana Río Tijuana","Otros de lluvia",0],[20,3,32.525,-116.97,"Otay Jardín","Caídas",17],[21,0,32.465,-116.97,"Sanchez Taboada (Produtsa)","Inundación",5],[21,0,32.515,-117.02,"Gabilondo","Postes y cables",1],[22,4,32.505,-117.005,"Hipódromo","Apoyo a otra estación",2],[23,4,32.52,-116.95,"Valle Redondo","Materiales peligrosos",8],[23,4,32.495,-116.99,"Los Olivos","Explosiones",3],[23,4,32.52,-116.95,"Valle Redondo","Apoyo a otra estación",13],[25,3,32.525,-116.945,"Delicias","Pacientes enfermos",18],[29,0,32.5,-116.99,"Lomas de Agua Caliente","Postes y cables",1],[29,0,32.495,-116.965,"Gas y Anexas","Electrocutados",2],[30,0,32.535,-117.06,"Castillo","Rescate de animales",1],[30,0,32.535,-117.06,"Castillo","Postes y cables",1],[31,3,null,null,"BLVD. 2000","Accidentes viales",13],[31,1,32.48,-116.925,"Río Tijuana 3a Etapa","Vehículo",8],[42,0,32.51,-116.93,"El Lago","Rescate acuático",8],[44,0,null,null,"EJIDO CHILPANCINGO","Postes y cables",4],[45,0,32.485,-116.97,"Camino VerDe","Postes y cables",2],[46,2,32.505,-117.005,"Hipódromo","Tuberia",0],[46,0,null,null,"Presa Rodríguez","Árboles caídos",9],[46,3,32.465,-116.92,"Tercera Etapa del Rio","Accidentes viales",9],[46,0,32.505,-117.0,"Hipódromo","Árboles caídos",0],[47,4,32.52,-116.95,"Valle Redondo","Apoyo a otra estación",13]]; /* [hora absoluta (0 = 1 dic 00:00), categoría, lat, lon, colonia, tipo, estación] */
+const RAIN30=[0,0,0,0,0,0,0,0.64,0.48,0.08,0.01,0.01,0.1,0.07,0.03,0.01,0,0.01,0,0,0,0,0.08,0.21,0.32,2.6,7.08,10.56,12.47,11.67,4.73,8.53,5.62,16.17,12.04,12.75,7.95,4.36,4.42,3.71,1.26,0.65,1.74,0.09,0.17,0.64,0.44,0.33,3.8,1.87,1.4,1.31,0.56,0.02,0.01,0.02,0.01,0,0,0,0,0,0,0,0,0,0,0,0,0.09,0.23,0.39,0.08,0,0,0,0,0,0,0,0,0,0.01,0.01,0,0,0,0,0,0,0,0,0,0,0,0]; /* lluvia estimada (mm/h) cada 30 min desde el 1 dic 00:00 */
+const LUT=new Map([[0,118,78,0.1],[0,120,75,0.11],[0,123,72,0.12],[0,126,69,0.12],[0,129,66,0.13],[0,131,62,0.14],[0,134,58,0.15],[0,137,54,0.15],[0,140,50,0.16],[0,142,46,0.17],[0,145,41,0.18],[0,148,36,0.19],[0,151,31,0.21],[0,153,26,0.22],[0,156,20,0.23],[0,159,15,0.24],[0,162,9,0.26],[0,165,3,0.27],[3,167,0,0.29],[9,170,0,0.31],[16,173,0,0.33],[23,176,0,0.34],[30,178,0,0.37],[38,181,0,0.39],[45,184,0,0.41],[53,187,0,0.43],[61,189,0,0.46],[69,192,0,0.49],[78,195,0,0.52],[86,198,0,0.55],[95,200,0,0.58],[104,203,0,0.61],[114,206,0,0.65],[123,209,0,0.69],[133,212,0,0.73],[143,214,0,0.77],[153,217,0,0.82],[163,220,0,0.87],[174,223,0,0.92],[184,225,0,0.97],[195,228,0,1.03],[207,231,0,1.09],[218,234,0,1.16],[230,236,0,1.22],[239,237,0,1.3],[242,230,0,1.37],[245,224,0,1.45],[247,217,0,1.54],[250,210,0,1.63],[253,202,0,1.73],[255,194,1,1.83],[255,185,4,1.94],[255,176,6,2.05],[255,168,9,2.18],[255,160,12,2.31],[255,152,15,2.44],[255,144,17,2.59],[255,136,20,2.74],[255,129,23,2.9],[255,122,26,3.07],[255,115,28,3.26],[255,108,31,3.45],[255,101,34,3.65],[255,95,37,3.87],[255,89,39,4.1],[255,83,42,4.34],[255,77,45,4.6],[255,71,48,4.87],[255,66,51,5.16],[255,52,44,5.47],[255,38,38,5.79],[255,32,32,6.13],[255,26,26,6.5],[255,19,19,6.88],[255,13,13,7.29],[255,7,7,7.72],[255,1,1,8.18],[250,0,0,8.66],[243,0,0,9.18],[237,0,0,9.72],[231,0,0,10.3],[225,0,0,10.91],[218,0,0,11.55],[212,0,0,12.24],[206,0,0,12.96],[200,0,0,13.73],[194,0,0,14.54],[187,0,0,15.41],[181,0,0,16.32],[175,0,0,17.29],[169,0,0,18.31],[162,0,0,19.39],[156,0,0,20.54],[150,0,0,21.76],[144,0,0,23.05],[138,0,0,24.42],[131,0,0,25.86],[125,0,0,27.4],[119,0,0,29.02],[113,0,0,30.74],[106,0,0,32.56],[100,0,0,34.49],[94,0,0,36.53],[88,0,0,38.7],[82,0,0,40.99],[75,0,0,43.42],[69,0,0,45.99],[63,0,0,48.72],[57,0,0,51.6],[51,0,0,55],[177,250,238,0.1],[174,250,239,0.11],[170,249,239,0.12],[167,248,240,0.12],[164,248,241,0.13],[161,247,242,0.14],[158,246,243,0.15],[155,245,244,0.15],[152,244,244,0.16],[149,241,243,0.17],[146,238,242,0.18],[143,235,241,0.19],[140,231,240,0.21],[137,228,239,0.22],[134,224,238,0.23],[132,221,237,0.24],[129,217,236,0.26],[126,213,234,0.27],[124,209,233,0.29],[121,205,232,0.31],[118,201,230,0.33],[116,197,229,0.34],[113,193,228,0.37],[111,189,226,0.39],[109,184,225,0.41],[106,180,223,0.43],[104,176,221,0.46],[102,171,220,0.49],[99,167,218,0.52],[97,162,216,0.55],[95,158,215,0.58],[93,153,213,0.61],[91,149,211,0.65],[89,144,209,0.69],[87,140,207,0.73],[85,135,205,0.77],[83,131,203,0.82],[81,126,201,0.87],[79,122,199,0.92],[77,117,197,0.97],[79,115,196,1.03],[77,112,197,1.09],[76,109,198,1.16],[75,106,199,1.22],[74,102,201,1.3],[73,99,202,1.37],[72,95,203,1.45],[70,92,204,1.54],[69,88,205,1.63],[68,84,206,1.73],[67,80,208,1.83],[66,76,209,1.94],[64,72,210,2.05],[63,68,211,2.18],[62,64,212,2.31],[63,61,213,2.44],[65,60,215,2.59],[67,59,216,2.74],[69,57,217,2.9],[72,56,218,3.07],[74,55,219,3.26],[77,54,220,3.45],[80,53,222,3.65],[83,52,223,3.87],[86,50,224,4.1],[89,49,225,4.34],[92,48,226,4.6],[95,47,228,4.87],[99,46,229,5.16],[102,45,230,5.47],[106,43,231,5.79],[106,37,232,6.13],[106,31,232,6.5],[107,25,233,6.88],[109,20,233,7.29],[111,18,229,7.72],[112,16,225,8.18],[114,15,221,8.66],[116,13,217,9.18],[117,12,213,9.72],[119,11,209,10.3],[120,10,204,10.91],[121,10,199,11.55],[122,10,193,12.24],[122,9,188,12.96],[123,9,183,13.73],[123,9,178,14.54],[123,9,172,15.41],[122,8,167,16.32],[122,8,162,17.29],[121,8,157,18.31],[120,8,152,19.39],[119,7,146,20.54],[118,7,141,21.76],[116,7,136,23.05],[114,6,131,24.42],[112,6,125,25.86],[110,6,120,27.4],[108,6,115,29.02],[105,5,110,30.74],[102,5,105,32.56],[99,5,99,34.49],[94,4,93,36.53],[89,4,86,38.7],[84,4,79,40.99],[79,4,72,43.42],[73,3,66,45.99],[68,3,60,48.72],[63,3,54,51.6],[58,3,48,55]].map(a=>[(a[0]<<16)|(a[1]<<8)|a[2],a[3]]));
+const EST=[["CENTRAL",32.539245,-117.035771],["ESTACION 1",32.539245,-117.035771],["ESTACION 2",32.506977,-116.9761],["ESTACION 3",32.457712,-116.85894],["ESTACION 4",32.537524,-116.922034],["ESTACION 5",32.468712,-116.971261],["ESTACION 6",32.488253,-117.040376],["ESTACION 7",32.511536,-117.069098],["ESTACION 8",32.498492,-116.905382],["ESTACION 9",32.455525,-116.918562],["ESTACION 10",32.521378,-117.112662],["ESTACION 11",32.494352,-116.868683],["ESTACION 12",32.438483,-117.0426],["ESTACION 13",32.458219,-116.821322],["ESTACION 14",32.523156,-117.123794],["ESTACION 15",32.375882,-116.932493],["ESTACION 16",32.513573,-116.745225],["ESTACION 17",32.530325,-116.978722],["ESTACION 18",32.407162,-116.936831]]; /* [nombre, lat, lon] */
+
+/* ---------- Cuestionario Ishikawa. DOC = texto original del Word; sh = frase corta (redacción propia, por revisar) ---------- */
+const DOC=[{"pq":"¿El pronóstico y las alertas sirvieron para prepararse?","it":["El pronóstico se emitió tardíamente y dejó poco tiempo para preparar el operativo.","El pronóstico era demasiado general para decidir qué hacer en las zonas críticas.","El pronóstico indicaba el nivel de riesgo, pero no qué medidas tomar.","Las actualizaciones del pronóstico no llegaron a tiempo cuando cambiaron las condiciones meteorológicas.","El pronóstico no llegó al personal encargado de ajustar el operativo.","No se emitieron alertas tempranas específicas para las zonas críticas.","El atlas de riesgos se aprovechó poco para tomar medidas preventivas o emitir alertas."]},{"pq":"¿Estuvo claro quién mandaba y cómo coordinarse en el lugar?","it":["En el lugar del incidente no estaba claro quién estaba al mando o podía tomar decisiones.","Dos corporaciones dieron instrucciones diferentes para el mismo incidente o sector.","Se pasó un incidente a otra institución sin confirmar que se haría cargo.","Una solicitud de apoyo entre corporaciones quedó sin respuesta mientras aumentaba la demanda.","Los mandos manejaban información diferente sobre los incidentes activos, las unidades disponibles o las zonas prioritarias.","Las dependencias no contaban con una frecuencia de radio común para coordinarse en el sitio.","No se aplicó el Sistema de Mando de Incidentes."]},{"pq":"¿Funcionaron los protocolos, la dirección y el CMOE?","it":["No había protocolos para guiar la respuesta operativa.","El personal operativo no conoció los protocolos a tiempo.","No se instaló el Centro Municipal de Operaciones de Emergencia (CMOE).","La sede del CMOE era insegura o poco adecuada.","El CMOE no tenía espacio suficiente para los funcionarios que debían trabajar ahí.","Al CMOE le faltaba equipo para operar, como una planta eléctrica, radios o computadoras.","En el CMOE no estaba claro qué debía hacer cada integrante.","No se convocó a la Directiva Consultiva Ciudadana y Científica.","Los equipos del CMOE tuvieron dificultades para compartir información.","Los equipos de evaluación de daños y necesidades comenzaron a trabajar tarde."]},{"pq":"¿Las llamadas y el envío de unidades fueron ágiles?","it":["Algunas llamadas al 911 tardaron mucho en ser contestadas o quedaron sin atención.","Pasó demasiado tiempo entre la recepción del reporte y el envío de una unidad.","Un reporte mantuvo una prioridad baja a pesar de que la información disponible indicaba riesgo para la vida.","Una ubicación incompleta o incorrecta dificultó encontrar el lugar del incidente.","Se duplicó el envío de unidades para atender un mismo incidente.","Faltó un mecanismo ágil para asignar servicios y darle seguimiento a los grupos voluntarios."]},{"pq":"¿Alcanzaron el personal, las unidades y el equipo?","it":["Los recursos disponibles no alcanzaron para atender todos los incidentes que ocurrieron al mismo tiempo.","Faltó personal capacitado para una tarea específica, como rescatar a alguien en una corriente o ayudar en una evacuación.","La unidad enviada no llevaba el equipo adecuado para las condiciones del incidente.","Una unidad o un equipo indispensable dejó de estar disponible por avería, mantenimiento o falta de combustible o insumos.","La tripulación perdió contacto con despacho por fallas de radio, telefonía o datos.","La ubicación inicial de las unidades aumentó el tiempo de respuesta."]},{"pq":"¿Resistieron el drenaje pluvial y la infraestructura?","it":["Había rejillas, entradas de drenaje pluvial o conductos tapados por residuos o sedimentos.","Un canal, una alcantarilla, un cruce pluvial o un desarenador se saturó o se desbordó.","Registros abiertos, tapas fuera de lugar, erosión u otros daños hicieron más peligrosa la vía pública.","Un corte de luz o una falla de bombeo afectó una instalación necesaria para el drenaje o la respuesta.","Al comenzar las lluvias, todavía faltaba limpiar, reparar o rehabilitar un punto que ya había fallado otras veces.","La falla de infraestructura continuó mientras la dependencia responsable tenía pendiente atender el aviso.","La demora en atender una falla de infraestructura provocó accidentes o daños adicionales."]},{"pq":"¿Se vigilaron los puntos de riesgo y se controlaron las vialidades?","it":["Durante el periodo de mayor riesgo, quedó sin vigilancia un punto donde ya se sabía que podía haber inundaciones o deslaves.","El cruce o la vialidad se cerró físicamente cuando ya había personas o vehículos expuestos al peligro.","Personas o vehículos siguieron entrando a un tramo peligroso por falta de señalización o por barreras insuficientes.","La tripulación encontró un tramo cerrado o intransitable que seguía marcado como abierto en la información operativa.","Un desvío dirigió el tráfico hacia otro tramo inundado o dificultó el paso de las unidades de auxilio.","Una colonia o un sector quedó con acceso limitado y no se conocía una ruta alterna segura."]},{"pq":"¿Funcionaron los avisos de evacuación y los refugios?","it":["Los avisos no daban suficiente detalle para saber qué calles evitar, cuándo salir o adónde ir.","Se difundieron instrucciones contradictorias sobre cierres, evacuaciones o refugios abiertos.","Parte de la población en riesgo no recibió los avisos por barreras de conectividad, idioma o accesibilidad.","Personas que necesitaban ayuda para evacuar tuvieron que esperar transporte, asistencia física o una unidad adecuada.","El personal orientó o trasladó a personas sin saber si el refugio estaba abierto, tenía cupo o era accesible.","Faltaba parte del equipamiento del refugio cuando llegaron las primeras personas evacuadas.","Al llegar al refugio, alguna persona encontró barreras de acceso o no pudo recibir el apoyo que necesitaba."]},{"pq":"¿Quedó registro completo de lo que pasó?","it":["Faltaban horas clave en el registro, como la de asignación, salida, llegada o cierre.","Las instituciones usaron referencias distintas para el mismo incidente y no pudieron vincular sus registros.","En el cambio de turno se perdió información sobre incidentes pendientes, prioridades o recursos ya asignados.","Un reporte aparecía como enviado a otra área o cerrado, pero el registro no indicaba qué pasó en el sitio.","Se registró una nueva solicitud por un problema que continuaba sin relacionarla con el incidente anterior.","El balance mezcló llamadas, reportes, servicios y personas atendidas, y dificultó saber cuántos incidentes seguían pendientes."]},{"pq":"¿Los avisos a la población fueron claros y a tiempo?","it":["Los avisos a la población se difundieron tarde.","Los avisos a la población eran confusos o difíciles de entender.","Los avisos eran tan generales que la población no podía identificar qué hacer."]}];
+const TEMAS=[
+ {n:"Pronóstico y alertas",w:"Pronósticos y Sistema de Alertamiento",sh:["El pronóstico llegó tarde","El pronóstico fue muy general","No decía qué hacer","Los cambios no llegaron a tiempo","No llegó a quien decide","No hubo alerta temprana por zona","No se usó el atlas de riesgos"],ic:'<path d="M7 17a4 4 0 1 1 .8-7.9A5.5 5.5 0 0 1 18.5 10 3.5 3.5 0 0 1 18 17H7z"/><path d="M12 12l-2 3h3l-1 3"/>'},
+ {n:"Mando en el lugar",w:"Mando y Coordinación Operativa",sh:["No se sabía quién mandaba","Dos mandos, órdenes distintas","Traspaso sin confirmar","Apoyo pedido sin respuesta","Cada mando con datos distintos","Sin radio común entre dependencias","No se usó el Mando de Incidentes"],ic:'<path d="M6 21V4"/><path d="M6 5h11l-2.5 3.5L17 12H6"/>'},
+ {n:"Dirección y CMOE",w:"Mando y Dirección Estratégica",sh:["No había protocolos","Protocolos conocidos tarde","No se instaló el CMOE","Sede del CMOE insegura","CMOE sin espacio suficiente","CMOE sin equipo (planta, radios)","Funciones poco claras en el CMOE","No se convocó a la Directiva Ciudadana","Difícil compartir información","Evaluación de daños tardía"],ic:'<path d="M3 9l9-5 9 5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>'},
+ {n:"911 y despacho",w:"Recepción y Despacho",sh:["Llamadas sin contestar o tardadas","Tardó el envío de la unidad","Riesgo de vida con prioridad baja","Ubicación incompleta o errónea","Unidades duplicadas en un incidente","Sin forma ágil de asignar voluntarios"],ic:'<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M19 19c0 1.5-2 2-5 2"/>'},
+ {n:"Personal y unidades",w:"Personal, Unidades y Logística",sh:["No alcanzaron los recursos","Faltó personal capacitado","Unidad sin el equipo adecuado","Unidad fuera de servicio","Se perdió contacto con despacho","Unidades mal ubicadas al inicio"],ic:'<path d="M2 16V7h11v9"/><path d="M13 10h4l4 3v3h-8"/><circle cx="7" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/>'},
+ {n:"Drenaje y obras",w:"Infraestructura y Mantenimiento",sh:["Rejillas o drenajes tapados","Canal o cruce desbordado","Tapas abiertas o vía dañada","Falla eléctrica o de bombeo","Punto con falla previa sin atender","Falla sin respuesta al aviso","La demora causó accidentes"],ic:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 6v12M12 6v12M16 6v12"/>'},
+ {n:"Calles y cierres",w:"Prevención Territorial y Movilidad",sh:["Punto de riesgo sin vigilancia","Cierre con personas expuestas","Sin señales ni barreras","Vía cerrada figuraba abierta","Desvío a otro tramo inundado","Sector aislado sin ruta alterna"],ic:'<path d="M12 3l5 15H7z"/><path d="M9.5 11h5M5 21h14"/>'},
+ {n:"Evacuación y refugios",w:"Comunicación, Evacuación y Refugios",sh:["Avisos poco claros","Instrucciones contradictorias","Avisos no llegaron a todos","Esperaron ayuda para evacuar","Refugio sin cupo o cerrado","Refugio sin equipo al llegar","Refugio con barreras de acceso"],ic:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>'},
+ {n:"Registro y seguimiento",w:"Información y Seguimiento",sh:["Faltaron horas clave","Cada institución, un folio distinto","Se perdió información al cambiar turno","Reporte cerrado sin saber qué pasó","Reporte repetido sin vincular","Cifras mezcladas, pendientes sin claridad"],ic:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM8.5 12h7M8.5 16h5"/>'},
+ {n:"Avisos a la población",w:"Comunicación Social",sh:["Avisos tardíos","Avisos confusos","Avisos muy generales"],ic:'<path d="M4 10v4h3l8 4V6L7 10H4z"/><path d="M18 9a4 4 0 0 1 0 6"/>'}
+];
+const XL=["Otro problema","No observé problemas","No tengo información","No aplica a mi función"];
+const DEPS=[{v:"BOM",n:"Bomberos",s:"BOM"},{v:"CRM",n:"Cruz Roja",s:"CRM"},{v:"PC",n:"Protección Civil",s:"PC"},{v:"C5",n:"C5",s:"C5"},{v:"OTRA",n:"Otra dependencia",s:"Otra"}];
+const OTRAS=["Obras Públicas","CFE","CESPT","Policía Municipal","Tránsito","Perito","DIF","Otra (escribir cuál)"];
+const DEPNAME={BOM:"Bomberos",CRM:"Cruz Roja",PC:"Protección Civil",C5:"C5",OTRA:"Otra dependencia",CMOE:"Mesa del CMOE"};
+const NIVS=[{v:"OP",n:"Operativo",d:"Atiendo en campo"},{v:"MM",n:"Mando medio o supervisor",d:"Coordino un equipo o turno"},{v:"DIR",n:"Directivo de dependencia",d:"Dirijo la dependencia"},{v:"CMPC",n:"Consejo Municipal de Protección Civil",d:"Funcionario de alto nivel"}];
+const CONS=[{n:"Demora",c:"#f3c6c2"},{n:"Pérdida de acceso",c:"#e58a84"},{n:"Duplicación de esfuerzos",c:"#d8cdc2"},{n:"Mayor exposición al riesgo",c:"#9b0c24"},{n:"Intervención pendiente",c:"#a89c91"},{n:"Otra",c:"#e4dfd5"}];
+const RIESGO="Mayor exposición al riesgo";
+const isProb=x=>{const k=String(x).split(".")[1];return /^\d+$/.test(k)||k==="x0"};
+const temaDe=x=>+String(x).split(".")[0];
+
+/* PENDIENTE (fórmula de prioridad): definir la fórmula de prioridad de un tema.
+   a = {n: personas que lo marcaron, pct: % de quienes respondieron, vida: personas que además eligieron «Mayor exposición al riesgo», deps: dependencias distintas que lo marcaron}
+   Devuelve un número: los temas con número mayor salen primero en «Lo que más se repite». */
+const prioridad=a=>a.n;
+
+/* ---------- Estado ---------- */
+const st={ev:{d:"",c:"",e:"",r:""},dep:"",niv:"",items:new Set(),otros:{},last:null,caso:"",cons:"",rdep:"ALL",sel:null};
+const folio=Math.random().toString(36).slice(2,8);
+let REMOTE=[],MINE=[];
+
+/* ---------- Respuestas de ejemplo (solo si la página no está conectada a la hoja) ---------- */
+if(!GAS){let z=7;const rnd=()=>(z=(z*16807)%2147483647)/2147483647;
+  const peso=[.5,.45,.5,.55,.35,.5,.4,.3,.35,.3];
+  for(let i=0;i<34;i++){const dep=DEPS[Math.floor(rnd()*4)].v,items=[];
+    TEMAS.forEach((t,ti)=>{if(rnd()<peso[ti])t.sh.forEach((_,k)=>{if(rnd()<.28)items.push((ti+1)+"."+(k+1))})});
+    const cons=rnd()<.2?RIESGO:CONS[Math.floor(rnd()*3)].n;
+    REMOTE.push({folio:"s"+i,dep,niv:NIVS[Math.floor(rnd()*4)].v,items,cons,vida:cons===RIESGO})}}
+
+/* ---------- Pantallas ---------- */
+const TITLES=["El problema","Dónde y cuándo","Quién es usted","Dónde falló","Qué provocó","Resultados"];
+let cur=0,maxSeen=0;
+const gate=i=>i===2?!!(st.dep&&st.niv):i===3?(st.items.size>0||$("noProb").checked):true;
+const hintFor=i=>i===2?"Elija su dependencia y su nivel":i===3?"Marque un problema o «No observé problemas»":"";
+const canGo=i=>{if(i===5)return true;for(let j=0;j<i;j++)if(!gate(j))return false;return true};
+const nav=()=>{
+  $("dots").innerHTML=TITLES.map((t,i)=>`<button class="${i===cur?"on":i<cur?"done":""}" data-i="${i}" aria-label="${esc(t)}" aria-current="${i===cur}"></button>`).join("");
+  const ok=gate(cur);
+  $("prev").disabled=cur===0;
+  $("next").style.visibility=(cur===4||cur===5)?"hidden":"visible";
+  $("next").disabled=!ok;
+  $("mid").textContent=ok?`${cur+1} de 6 · ${TITLES[cur]}`:hintFor(cur);
+  $("mid").className=ok?"":"warn";
+};
+const go=i=>{
+  if(i<0||i>5||!canGo(i))return;
+  closeSheet();cur=i;maxSeen=Math.max(maxSeen,i);
+  document.querySelectorAll(".sl").forEach((s,k)=>s.classList.toggle("on",k===i));
+  scrollTo(0,0);hideTip();nav();
+  if(i===0)countUp();
+  stopPlay();
+  if(i===1)enterTime();
+  if(i===3)drawFish();
+  if(i===4)drawS4();
+  if(i===5)drawLive();
+};
+$("prev").onclick=()=>go(cur-1);
+$("next").onclick=()=>go(cur+1);
+$("dots").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(+b.dataset.i)});
+
+/* ---------- 1. El problema: cifras, estaciones, colonias e ilustraciones ---------- */
+document.head.insertAdjacentHTML("beforeend","<style>.sir2{animation:blink .7s steps(2) infinite reverse}</style>");
+document.body.insertAdjacentHTML("afterbegin",`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="vf" viewBox="0 0 60 28"><path d="M8 4.2V6M20 4.2V6M32 4.2V6" stroke="#9aa1a7" stroke-width="1"/><rect x="4" y="2.2" width="34" height="1.3" fill="#c3c9ce"/><rect x="4" y="4.2" width="34" height="1.3" fill="#c3c9ce"/><path d="M7 2.2v3.3M12 2.2v3.3M17 2.2v3.3M22 2.2v3.3M27 2.2v3.3M32 2.2v3.3" stroke="#c3c9ce" stroke-width=".8"/><rect x="2" y="6" width="37" height="15" rx="2" fill="#c8102e"/><path d="M39 9h9.5l8 6.2V21H39z" fill="#b30e29"/><path d="M41.6 11h5.6l4.4 3.6H41.6z" fill="#cfe0ec"/><rect x="2" y="12.6" width="37" height="2" fill="#fff" opacity=".92"/><rect x="5" y="15.4" width="9" height="4.6" rx="1" fill="#9b0c24"/><rect x="16" y="15.4" width="9" height="4.6" rx="1" fill="#9b0c24"/><rect x="27" y="15.4" width="9" height="4.6" rx="1" fill="#9b0c24"/><rect class="sir" x="42.5" y="6.6" width="7" height="2.2" rx="1.1" fill="#ffd34d"/><rect x="56" y="18.5" width="3" height="2.4" fill="#c3c9ce"/><circle cx="12" cy="22" r="4.4" fill="#2a1a17"/><circle cx="12" cy="22" r="1.9" fill="#c3c9ce"/><circle cx="25" cy="22" r="4.4" fill="#2a1a17"/><circle cx="25" cy="22" r="1.9" fill="#c3c9ce"/><circle cx="47" cy="22" r="4.4" fill="#2a1a17"/><circle cx="47" cy="22" r="1.9" fill="#c3c9ce"/></symbol>
+<symbol id="va" viewBox="0 0 60 28"><rect x="2" y="4.5" width="36" height="16.5" rx="3" fill="#fff" stroke="#d8cdc2" stroke-width=".8"/><rect x="2" y="13.6" width="36" height="2.6" fill="#c8102e"/><path d="M20 6.4v5.8M17.1 9.3h5.8" stroke="#c8102e" stroke-width="2.4"/><path d="M38 9h9.5l8 6.2V21H38z" fill="#fff" stroke="#d8cdc2" stroke-width=".8"/><path d="M40.6 11h5.6l4.4 3.6H40.6z" fill="#cfe0ec"/><rect class="sir" x="41" y="6.2" width="4" height="2.2" rx="1" fill="#c8102e"/><rect class="sir2" x="45" y="6.2" width="4" height="2.2" rx="1" fill="#3a6ea5"/><rect x="55" y="18.5" width="3" height="2.4" fill="#c3c9ce"/><circle cx="12" cy="22" r="4.4" fill="#2a1a17"/><circle cx="12" cy="22" r="1.9" fill="#c3c9ce"/><circle cx="46" cy="22" r="4.4" fill="#2a1a17"/><circle cx="46" cy="22" r="1.9" fill="#c3c9ce"/></symbol>
+<symbol id="vp" viewBox="0 0 60 28"><path d="M3 21v-5.2q0-2.2 2.2-2.6L12 11.8 17.5 6.5h20L43.5 12 53 13.6q3 .6 3 3.2V21z" fill="#2a1a17"/><path d="M17 12.4h13.5V20H17zM31 12.4h12.6V20H31z" fill="#fff"/><path d="M19 8.2h10v4H15.6zM31 8.2h6.4l4 4H31z" fill="#cfe0ec"/><rect x="17" y="16.6" width="26.6" height="1.3" fill="#c8102e"/><rect class="sir" x="25" y="4.2" width="4.2" height="2.2" rx="1" fill="#c8102e"/><rect class="sir2" x="29.2" y="4.2" width="4.2" height="2.2" rx="1" fill="#3a6ea5"/><circle cx="14" cy="21.5" r="4.4" fill="#2a1a17" stroke="#fff" stroke-width=".8"/><circle cx="14" cy="21.5" r="1.9" fill="#c3c9ce"/><circle cx="45" cy="21.5" r="4.4" fill="#2a1a17" stroke="#fff" stroke-width=".8"/><circle cx="45" cy="21.5" r="1.9" fill="#c3c9ce"/></symbol>
+</defs></svg>`);
+
+const fN=i=>EST[i][0].replace("ESTACION","Estación").replace("CENTRAL","Central");
+const tlab=t=>(t<24?"1 dic":"2 dic")+" · "+String(t%24).padStart(2,"0")+":00";
+const heat=t=>{const S=[[253,230,228],[214,60,56],[110,10,26]],k=Math.max(0,Math.min(1,t))*2,i=Math.min(1,Math.floor(k)),f=k-i;return "rgb("+S[i].map((x,j)=>Math.round(x+(S[i+1][j]-x)*f)).join(",")+")"};
+const SH=Array(48).fill(0);ROWS.forEach(r=>SH[r[0]]++);
+const RH=Array.from({length:48},(_,t)=>+(((RAIN30[2*t]||0)+(RAIN30[2*t+1]||0))/2).toFixed(2));
+
+/* estaciones con más servicios, colonias con más reportes y estación que las atendió */
+const topEst=(()=>{const c={};ROWS.forEach(r=>c[r[6]]=(c[r[6]]||0)+1);return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,3)})();
+const COLS=(()=>{const c={};ROWS.forEach(r=>{if(!r[4])return;const o=c[r[4]]=c[r[4]]||{n:0,e:{},cells:{}};o.n++;o.e[r[6]]=(o.e[r[6]]||0)+1;if(r[2]!=null){const k=r[2]+","+r[3];o.cells[k]=(o.cells[k]||0)+1}});
+  return Object.entries(c).sort((a,b)=>b[1].n-a[1].n||a[0].localeCompare(b[0])).map(([name,o])=>{
+    const est=Object.entries(o.e).sort((a,b)=>b[1]-a[1]),cell=Object.entries(o.cells).sort((a,b)=>b[1]-a[1])[0];
+    return {name,n:o.n,est:est.map(x=>+x[0]),cell:cell?cell[0].split(",").map(Number):null}})})();
+$("est").innerHTML=`<span>Elaborado por:</span>`+["Dr. Carlos Vera","Dr. Mauricio Sánchez","Mtro. Marcel Carmona"].map(n=>`<span class="pill"><b>${n}</b></span>`).join("");
+
+/* ilustraciones animadas, solo SVG */
+const drops=(n,seed)=>{let h="";for(let i=0;i<n;i++){const x=Math.round((i*37+seed*13)%320)-10,y=Math.round((i*53+seed*7)%110)-30;
+  h+=`<line class="drop" x1="${x}" y1="${y}" x2="${x-4}" y2="${y+11}" style="animation-delay:-${((i*0.37)%0.8).toFixed(2)}s;animation-duration:${(0.65+((i*7)%5)/20).toFixed(2)}s"/>`}return h};
+const artTrucks=()=>{
+  const W=640,H=200,P=14,all=ROWS.filter(r=>r[2]!=null),q=(v,f)=>{const s=[...v].sort((a,b)=>a-b);return s[Math.floor(f*(s.length-1))]},
+    lo0=q(all.map(r=>r[3]),.04),lo1=q(all.map(r=>r[3]),.96),la0=q(all.map(r=>r[2]),.04),la1=q(all.map(r=>r[2]),.96),
+    dentro=(l,o)=>l>=la0&&l<=la1&&o>=lo0&&o<=lo1,la=all.filter(r=>dentro(r[2],r[3])),EST2=EST.filter(e=>dentro(e[1],e[2])),
+    k=Math.min((W-2*P)/((lo1-lo0)*0.843),(H-2*P)/(la1-la0)),ox=(W-k*(lo1-lo0)*0.843)/2,oy=(H-k*(la1-la0))/2,
+    X=lo=>Math.round(ox+(lo-lo0)*0.843*k),Y=l=>Math.round(oy+(la1-l)*k),R=i=>{const v=Math.sin(i*127.1+311.7)*43758.5453;return v-Math.floor(v)};
+  let g=`<rect width="${W}" height="${H}" fill="#f1e9e1"/><rect width="${Math.round(P*0.9)}" height="${H}" fill="#dfe6ec"/>`;
+  /* calles de fondo: cuadrícula con pequeños desfases y dos avenidas largas en diagonal suave */
+  let c="";for(let i=0;i<=22;i++){const x=Math.round(P+i*(W-2*P)/22+(R(i)-.5)*8);c+=`M${x} 0V${H}`}
+  for(let j=0;j<=6;j++){const y=Math.round(P+j*(H-2*P)/6+(R(j+40)-.5)*8);c+=`M0 ${y}H${W}`}
+  g+=`<path d="${c}" stroke="#e4d9cf" stroke-width="2.2" fill="none"/>`;
+  g+=`<path d="M${P} ${Math.round(H*.62)}Q${W*.35} ${Math.round(H*.5)} ${W*.62} ${Math.round(H*.58)}T${W-P} ${Math.round(H*.45)}M${W*.12} ${H}Q${W*.4} ${Math.round(H*.55)} ${W*.55} 0" stroke="#d8cbbf" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  /* servicios del turno: puntos intermitentes */
+  la.forEach((r,i)=>{const x=X(r[3]),y=Y(r[2]),d=(2.4+R(i)*3).toFixed(1),b=(-R(i+9)*6).toFixed(1);
+    g+=`<circle cx="${x}" cy="${y}" r="2.4" fill="#c8102e" opacity="0"><animate attributeName="opacity" values="0;.95;.95;0" keyTimes="0;.12;.6;1" dur="${d}s" begin="${b}s" repeatCount="indefinite"/></circle>`;
+    if(i%3===0)g+=`<circle cx="${x}" cy="${y}" r="2.4" fill="none" stroke="#c8102e" stroke-width="1"><animate attributeName="r" values="2.4;9" dur="${d}s" begin="${b}s" repeatCount="indefinite"/><animate attributeName="opacity" values=".7;0" dur="${d}s" begin="${b}s" repeatCount="indefinite"/></circle>`});
+  /* unidades: salen de una estación, van al servicio por calles en L y regresan */
+  const tipos=["f","a","p","f","a","f","p","a","f","p","f","a","f","p"];let u="";
+  tipos.forEach((t,i)=>{const e=EST2[(i*5+3)%EST2.length],s=la[(i*17+5)%la.length],x0=X(e[2]),y0=Y(e[1]),x1=X(s[3]),y1=Y(s[2]);
+    const hv=i%2===0,mx=hv?x1:x0,my=hv?y0:y1,len=Math.abs(x1-x0)+Math.abs(y1-y0)+1,dur=Math.max(5,len/38).toFixed(1);
+    const p=`M${x0} ${y0}L${mx} ${my}L${x1} ${y1}L${mx} ${my}L${x0} ${y0}`;
+    g+=`<path d="${p}" stroke="#cdbfb3" stroke-width="1.6" fill="none" stroke-dasharray="3 3"/>`;
+    const col=t==="f"?"#c8102e":t==="a"?"#ffffff":"#2a1a17",st=t==="a"?"#c8102e":t==="p"?"#ffffff":"#7a0a1c";
+    u+=`<g><animateMotion dur="${dur*2}s" begin="-${(R(i+3)*dur*2).toFixed(1)}s" repeatCount="indefinite" rotate="auto" path="${p}"/><g transform="scale(1.9)"><circle r="6" fill="${t==="p"?"#46627f":"#c8102e"}" opacity=".25"><animate attributeName="opacity" values=".35;0;.35" dur=".9s" repeatCount="indefinite"/></circle><rect x="-5.5" y="-2.5" width="11" height="5" rx="1.6" fill="${col}" stroke="${st}" stroke-width=".8"/>${t==="a"?'<path d="M-.5-1.7h1v1.2h1.2v1h-1.2v1.2h-1v-1.2h-1.2v-1h1.2z" fill="#c8102e"/>':t==="f"?'<rect x="-3.6" y="-1.5" width="4" height="3" fill="#f3c6c2"/>':'<rect x="-1.5" y="-2.5" width="3" height="5" fill="#fff"/>'}<circle cx="2.6" cy="0" r=".9" fill="${t==="p"?"#9ec1e6":"#ffd6d1"}"><animate attributeName="opacity" values="1;.1;1" dur=".6s" repeatCount="indefinite"/></circle></g></g>`});
+  g+=u;
+  /* estaciones */
+  EST2.forEach((e,i)=>{if(e[0]==="ESTACION 1")return;g+=`<rect x="${X(e[2])-4.5}" y="${Y(e[1])-4.5}" width="9" height="9" rx="1.5" fill="#2a1a17" stroke="#fff" stroke-width="1.4"/>`});
+  g+=`<rect x="${W-306}" y="5" width="301" height="15" rx="7.5" fill="#fff" opacity=".85"/><text x="${W-12}" y="15.5" text-anchor="end" font-size="8.5" fill="#6f5f5a" font-family="system-ui,sans-serif">Esquema de Tijuana, no a escala · puntos rojos: servicios · cuadros negros: estaciones</text>`;
+  return `<svg class="art" viewBox="0 0 ${W} ${H}" role="img" aria-label="Vista aérea esquemática de Tijuana con unidades de bomberos, ambulancias y patrullas yendo de las estaciones a los servicios">${g}</svg>`};
+const artPoles=()=>{
+  let g=`<rect width="300" height="110" fill="#efe7df"/><path d="M0 98H300" stroke="#bfb2a8" stroke-width="2"/>`;
+  [[60,"-74deg",0],[150,"70deg",1.8],[240,"76deg",3.6]].forEach(([x,r,d])=>{
+    g+=`<g transform="translate(${x},98)"><g class="pole" style="--r:${r};animation-delay:-${d}s"><rect x="-1.6" y="-64" width="3.2" height="64" fill="#2a1a17"/><rect x="-13" y="-60" width="26" height="3" fill="#2a1a17"/><path d="M-13 -57q-5 14 -3 24M13 -57q5 14 3 24" stroke="#2a1a17" stroke-width="1" fill="none"/></g></g>`});
+  g+=drops(36,3);
+  return `<svg class="art" viewBox="0 0 300 110" role="img" aria-label="Postes cayendo por la fuerza de la lluvia">${g}</svg>`};
+const artRoute=()=>{
+  let g=`<rect width="300" height="110" fill="#f6efe8"/><rect y="70" width="300" height="28" fill="#e6dbd3"/><path class="dash" d="M0 84H300" stroke="#fff" stroke-width="3" stroke-dasharray="12 8" fill="none"/>`;
+  g+=`<circle cx="26" cy="58" r="6" fill="#2a1a17"/><circle cx="26" cy="58" r="2.4" fill="#fff"/><path d="M26 64V70" stroke="#2a1a17" stroke-width="2"/>`;
+  g+=`<circle cx="274" cy="58" r="6" fill="#c8102e"/><circle cx="274" cy="58" r="6" fill="none" stroke="#c8102e" stroke-width="2"><animate attributeName="r" values="6;20" dur="1.4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".8;0" dur="1.4s" repeatCount="indefinite"/></circle><path d="M274 64V70" stroke="#c8102e" stroke-width="2"/>`;
+  g+=`<g><animateMotion dur="3.6s" repeatCount="indefinite" path="M26 87 L274 87"/><use href="#vf" width="66" height="31" x="-33" y="-27"/></g>`;
+  g+=drops(34,5);
+  return `<svg class="art" viewBox="0 0 300 110" role="img" aria-label="Una unidad de bomberos va de un lugar a otro bajo la lluvia">${g}</svg>`};
+const ART=[artTrucks,artPoles,artRoute];
+(()=>{
+  const n=ROWS.length,ll=ROWS.filter(r=>r[1]===0).length,np=Math.max(...SH),tp=SH.indexOf(np);
+  const BIG=[{v:n,u:"",t:`<b>servicios</b> atendió Bomberos en su primer turno.`},
+    {v:Math.round(100*ll/n),u:"%",t:`fueron por <b>lluvias</b>: inundaciones, postes y cables, árboles caídos.`},
+    {v:np,u:"",t:`servicios en <b>una sola hora</b> (${String(tp%24).padStart(2,"0")}:00): uno cada ${Math.round(60/np)} minutos.`}];
+  $("big").innerHTML=BIG.map((b,i)=>`<div class="card">${ART[i]()}<div class="num"><span data-n="${b.v}">0</span>${b.u?`<small>${b.u}</small>`:""}</div><p>${b.t}</p></div>`).join("");
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)document.querySelectorAll(".art").forEach(a=>a.pauseAnimations&&a.pauseAnimations());
+})();
+const countUp=()=>document.querySelectorAll("#big [data-n]").forEach(el=>{
+  const to=+el.dataset.n,t0=performance.now();
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches){el.textContent=to;return}
+  const f=t=>{const p=Math.min(1,(t-t0)/900);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)});
+
+/* ---------- 2. Cómo avanzó el día: lluvia (NASA), servicios y mapa ---------- */
+const TL={cur:14,timer:null,played:false},TILE=new Map();
+const rainRGBA=v=>{const t=Math.max(0,Math.min(1,Math.log10(1+v*4)/Math.log10(1+4*25))),S=[[190,210,232],[96,140,190],[30,60,110]],k=t*2,i=Math.min(1,Math.floor(k)),f=k-i;
+  return [...S[i].map((x,j)=>Math.round(x+(S[i+1][j]-x)*f)),Math.round(255*(.16+.50*t))]};
+const isoT=t=>new Date(Date.UTC(2026,11,1,t+8,0)).toISOString().slice(0,19)+"Z";
+const drawChart=()=>{
+  const W=560,pl=36,pr=8,bw=(W-pl-pr)/48,maxR=Math.max(1,...RH),maxS=Math.max(1,...SH),c=TL.cur;
+  let g=`<text x="${pl}" y="12" font-size="11" font-weight="600" fill="#6f5f5a">Lluvia estimada (mm por hora)</text><text x="${pl}" y="162" font-size="11" font-weight="600" fill="#6f5f5a">Servicios por hora</text>`;
+  g+=`<text x="${pl-5}" y="34" font-size="10" text-anchor="end" fill="#6f5f5a">${Math.round(maxR)}</text><text x="${pl-5}" y="126" font-size="10" text-anchor="end" fill="#6f5f5a">0</text><text x="${pl-5}" y="188" font-size="10" text-anchor="end" fill="#6f5f5a">${maxS}</text><text x="${pl-5}" y="272" font-size="10" text-anchor="end" fill="#6f5f5a">0</text>`;
+  g+=`<line x1="${pl}" x2="${W-pr}" y1="124" y2="124" stroke="#d8cdc2"/><line x1="${pl}" x2="${W-pr}" y1="270" y2="270" stroke="#d8cdc2"/>`;
+  for(let t=0;t<48;t++){const x=pl+t*bw,fut=t>c,op=fut?.28:1,hr=RH[t]/maxR*90,hs=SH[t]/maxS*84;
+    if(RH[t]>0.05){const q=rainRGBA(RH[t]);g+=`<rect x="${x+1}" y="${124-hr}" width="${bw-2}" height="${hr}" rx="1.5" fill="rgb(${q[0]},${q[1]},${q[2]})" opacity="${op}"/>`}
+    if(SH[t]){g+=`<rect x="${x+1}" y="${270-hs}" width="${bw-2}" height="${hs}" rx="1.5" fill="${heat(.25+.75*SH[t]/maxS)}" opacity="${op}"/>`;
+      if(SH[t]>=10)g+=`<text x="${x+bw/2}" y="${266-hs}" font-size="9.5" font-weight="700" text-anchor="middle" fill="#2a1a17" opacity="${op}">${SH[t]}</text>`}
+    g+=`<rect class="ch" x="${x}" y="14" width="${bw}" height="258" fill="transparent" data-t="${t}" data-tip="${tlab(t)}<br>${RH[t].toFixed(1)} mm de lluvia<br>${SH[t]} servicio${SH[t]===1?"":"s"}" style="cursor:pointer"/>`;
+    if(t%6===0)g+=`<text x="${x+bw/2}" y="288" font-size="10" text-anchor="middle" fill="#6f5f5a">${String(t%24).padStart(2,"0")} h</text>`}
+  g+=`<line x1="${pl+24*bw}" x2="${pl+24*bw}" y1="16" y2="272" stroke="#bfb2a8" stroke-dasharray="3 3"/><text x="${pl+12*bw}" y="298" font-size="10" text-anchor="middle" fill="#2a1a17" font-weight="600">1 dic</text><text x="${pl+36*bw}" y="298" font-size="10" text-anchor="middle" fill="#2a1a17" font-weight="600">2 dic</text>`;
+  g+=`<line x1="${pl+(c+.5)*bw}" x2="${pl+(c+.5)*bw}" y1="16" y2="272" stroke="#9b0c24" stroke-width="1.6" stroke-dasharray="4 2"/>`;
+  $("chart").innerHTML=g;
+};
+const cellsAt=cur=>{const m=new Map();ROWS.forEach(r=>{if(r[2]==null||r[0]>cur)return;const k=r[2]+","+r[3];let o=m.get(k);if(!o){o={la:r[2],lo:r[3],n:0,fresh:0,col:{},est:{},tipo:{}};m.set(k,o)}
+  o.n++;if(r[0]===cur)o.fresh++;if(r[4])o.col[r[4]]=(o.col[r[4]]||0)+1;o.est[r[6]]=(o.est[r[6]]||0)+1;o.tipo[r[5]]=(o.tipo[r[5]]||0)+1});return [...m.values()]};
+const top3=(o,f)=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>f(k)+" ("+v+")").join(", ");
+let LM=null,LG=null,RL=null,fitted=false;
+const initMap=()=>{
+  if(!window.L){$("map").innerHTML='<p class="hint" style="padding:18px">No se pudo cargar el mapa. Revise su conexión e intente de nuevo.</p>';return false}
+  if(LM)return true;
+  LM=L.map($("map"),{scrollWheelZoom:false,minZoom:9});
+  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",{maxZoom:16,attribution:"Tiles © Esri · © OpenStreetMap · lluvia: NASA IMERG (GIBS)"}).addTo(LM);
+  LM.createPane("labs").style.zIndex=250;LM.getPane("labs").style.pointerEvents="none";
+  const Rain=L.TileLayer.extend({createTile(coords,done){
+    const c=document.createElement("canvas");c.width=c.height=256;const url=this.getTileUrl(coords);
+    if(TILE.has(url)){c.getContext("2d").drawImage(TILE.get(url),0,0);done(null,c);return c}
+    const img=new Image();img.crossOrigin="anonymous";
+    img.onload=()=>{const t=document.createElement("canvas");t.width=t.height=256;const x=t.getContext("2d",{willReadFrequently:true});x.drawImage(img,0,0);
+      const d=x.getImageData(0,0,256,256),a=d.data;
+      for(let i=0;i<a.length;i+=4){if(a[i+3]<10){a[i+3]=0;continue}let v=LUT.get((a[i]<<16)|(a[i+1]<<8)|a[i+2]);if(v==null)v=55;const q=rainRGBA(v);a[i]=q[0];a[i+1]=q[1];a[i+2]=q[2];a[i+3]=q[3]}
+      x.putImageData(d,0,0);TILE.set(url,t);c.getContext("2d").drawImage(t,0,0);done(null,c)};
+    img.onerror=()=>done(null,c);img.src=url;return c}});
+  RL=new Rain("https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/IMERG_Precipitation_Rate_30min/default/{time}/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png",{time:isoT(TL.cur),maxNativeZoom:6,maxZoom:18,className:"rainL",opacity:1}).addTo(LM);
+  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}",{maxZoom:16,pane:"labs"}).addTo(LM);
+  /* estaciones */
+  const byPos={};EST.forEach((e,i)=>{const k=e[1]+","+e[2];(byPos[k]=byPos[k]||[]).push(fN(i))});
+  Object.entries(byPos).forEach(([k,names])=>{const [la,lo]=k.split(",").map(Number);L.circleMarker([la,lo],{radius:5,color:"#fff",weight:2,fillColor:"#2a1a17",fillOpacity:1}).bindTooltip(names.join(" / ")+" · estación").addTo(LM)});
+  LG=L.layerGroup().addTo(LM);
+  return true;
+};
+const TOPC=COLS.filter(c=>c.cell).slice(0,5);
+const TOTMAX=Math.max(1,...cellsAt(47).map(o=>o.n));
+const renderMap=()=>{
+  const t=isoT(TL.cur);if(RL.options.time!==t){RL.options.time=t;RL.redraw()}
+  const cells=cellsAt(TL.cur);LG.clearLayers();
+  cells.sort((a,b)=>b.n-a.n).forEach(o=>{
+    L.circleMarker([o.la,o.lo],{radius:6+2.8*Math.sqrt(o.n),color:o.fresh?"#9b0c24":"#fff",weight:o.fresh?3:1.5,fillColor:heat(.18+.82*o.n/TOTMAX),fillOpacity:.88})
+      .bindPopup(`<b>${o.n} servicio${o.n>1?"s":""}</b><br>${esc(top3(o.col,x=>x)||"Sin colonia registrada")}<br><span style="color:#6f5f5a">Atendió: ${esc(top3(o.est,fN))}</span>`).addTo(LG)});
+  const vis=new Set(cells.map(o=>o.la+","+o.lo));
+  TOPC.forEach((c,i)=>{if(vis.has(c.cell.join(","))){L.circleMarker(c.cell,{radius:1,opacity:0,fillOpacity:0,interactive:false}).bindTooltip(c.name,{permanent:true,direction:i%2?"bottom":"top",offset:[0,i%2?12:-12],className:"cl"}).addTo(LG)}});
+};
+const renderTime=()=>{
+  const c=TL.cur;
+  $("tl").value=Math.max(0,c);$("tlab").textContent=tlab(Math.max(0,c));
+  const cum=ROWS.filter(r=>r[0]<=c).length;let acc=0;for(let i=0;i<=c;i++)acc+=RH[i];
+  $("sum").innerHTML=`<b>${tlab(Math.max(0,c))}</b> · lluvia estimada <b>${(RH[Math.max(0,c)]||0).toFixed(1)} mm/h</b> · <b>${cum}</b> de ${ROWS.length} servicios acumulados · lluvia acumulada <b>${acc.toFixed(0)} mm</b>`;
+  drawChart();if(LM)renderMap();
+};
+const enterTime=()=>{
+  if(initMap()){LM.invalidateSize();if(!fitted){fitted=true;LM.fitBounds(EST.map(e=>[e[1],e[2]]).concat(ROWS.filter(r=>r[2]!=null).map(r=>[r[2],r[3]])),{padding:[20,20]})}}
+  renderTime();
+};
+const stopPlay=()=>{if(TL.timer){clearInterval(TL.timer);TL.timer=null}const b=$("play");if(b)b.textContent=TL.cur>=47?"Repetir el día":TL.played?"Continuar":"Reproducir el día"};
+$("play").onclick=()=>{
+  if(TL.timer){stopPlay();return}
+  if(!TL.played||TL.cur>=47){TL.cur=-1;TL.played=true}
+  $("play").textContent="Pausar";
+  TL.timer=setInterval(()=>{TL.cur++;renderTime();if(TL.cur>=47)stopPlay()},750);
+};
+$("tl").oninput=e=>{stopPlay();TL.cur=+e.target.value;renderTime()};
+$("chart").addEventListener("click",e=>{const h=e.target.closest("[data-t]");if(h){stopPlay();TL.cur=+h.dataset.t;renderTime()}});
+
+/* ---------- 3. Quién es ---------- */
+$("dep").innerHTML=DEPS.map(d=>`<button class="tile" data-v="${d.v}" aria-pressed="false"><b>${d.s}</b><span>${d.n}</span></button>`).join("");
+$("niv").innerHTML=NIVS.map(n=>`<button class="row" data-v="${n.v}" aria-pressed="false"><b>${n.n}</b><span>${n.d}</span></button>`).join("");
+$("otraSel").innerHTML=OTRAS.map(m=>`<option>${m}</option>`).join("");
+$("otraSel").addEventListener("change",()=>{$("otra").hidden=$("otraSel").selectedIndex!==OTRAS.length-1});
+const pick=(id,key)=>$(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st[key]=b.dataset.v;$(id).querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  $("otraBox").hidden=st.dep!=="OTRA";nav()});
+pick("dep","dep");pick("niv","niv");
+const showQR=url=>{if(!url||!window.QRCode)return;$("qr").textContent="";new QRCode($("qr"),{text:url,width:150,height:150})};
+
+/* ---------- 4. El pescado (formulario y resultado) ---------- */
+const fishHTML=(live,stats)=>{
+  let h=`<div class="head">${live?"Lluvias del 1 de diciembre":"Problema"}<small>${live?"Toque un tema para ver el detalle":"Respuesta a las lluvias del 1 de diciembre de 2026"}</small></div><div class="spine"></div>`;
+  TEMAS.forEach((t,i)=>{
+    const col=i<5?i+1:i-4,row=i<5?1:3;
+    let cl="t",bd="",bar="",you="";
+    if(live){const s=stats.t[i],r=stats.rank.indexOf(i);
+      if(s.n&&r>=0&&r<3)cl+=" top1";if(st.sel===i)cl+=" sel";
+      bd=s.n?`<span class="bd">${s.pct}%</span>`:`<span class="bd">0</span>`;bar=`<span class="bar" style="width:calc((100% - 24px)*${s.pct/100})"></span>`;
+      if(st.last&&mine(i))you=`<span class="you" title="Su respuesta"></span>`}
+    else{const m=[...st.items].filter(x=>temaDe(x)===i+1),p=m.filter(isProb).length,c=m.some(x=>/\.x[1-3]$/.test(x));
+      if(p)cl+=" has";else if(c)cl+=" cl";bd=`<span class="bd">${p?p:c?"—":"+"}</span>`}
+    h+=`<button class="${cl}" data-i="${i}" style="--c:${col};--r:${row}"><svg viewBox="0 0 24 24" aria-hidden="true">${t.ic}</svg><span class="nm">${esc(t.n)}</span>${bd}${bar}${you}</button>`});
+  return h;
+};
+const mine=i=>(MINE.find(r=>r.folio===st.last)||{items:[]}).items.some(x=>temaDe(x)===i+1&&isProb(x));
+const drawFish=()=>{$("fishF").innerHTML=fishHTML(false);};
+$("fishF").addEventListener("click",e=>{const t=e.target.closest(".t");if(t)openSheet(+t.dataset.i)});
+$("noProb").addEventListener("change",e=>{if(e.target.checked){st.items.clear();st.otros={}}drawFish();nav()});
+
+/* hoja con los problemas de un tema */
+let openI=-1;
+const openSheet=i=>{
+  openI=i;const t=TEMAS[i],d=DOC[i];
+  let h=`<h3 id="shT">${esc(t.w)}</h3><p class="hint">Marque todas las opciones que correspondan.</p>`;
+  t.sh.forEach((s,k)=>{const code=(i+1)+"."+(k+1);
+    h+=`<div class="it"><label><input type="checkbox" value="${code}" ${st.items.has(code)?"checked":""}><span><b>${esc(s)}</b><span class="orig">${esc(d.it[k])}</span></span></label></div>`});
+  const c0=(i+1)+".x0";
+  h+=`<div class="it"><label><input type="checkbox" value="${c0}" ${st.items.has(c0)?"checked":""}><span>${XL[0]}</span></label><input type="text" id="otroT" maxlength="150" placeholder="¿Cuál?" style="grid-column:1/3;margin:0 0 10px;${st.items.has(c0)?"":"display:none"}" value="${esc(st.otros[i+1]||"")}"></div>`;
+  h+=`<div class="sep">Al final</div>`;
+  [1,2,3].forEach(x=>{const code=(i+1)+".x"+x;h+=`<div class="it"><label><input type="checkbox" value="${code}" ${st.items.has(code)?"checked":""}><span>${XL[x]}</span></label></div>`});
+  h+=`<button class="btn" id="shOk">Listo</button>`;
+  $("pan").innerHTML=h;$("sheet").classList.add("on");document.body.style.overflow="hidden";
+};
+const closeSheet=()=>{if(!$("sheet").classList.contains("on"))return;$("sheet").classList.remove("on");document.body.style.overflow="";openI=-1;if(cur===3){drawFish();nav()}};
+$("sheet").addEventListener("click",e=>{
+  if(e.target===$("sheet")||e.target.id==="shOk")return closeSheet();
+  
+});
+$("sheet").addEventListener("change",e=>{
+  const c=e.target;if(!c.matches("input[type=checkbox]"))return;const v=c.value;
+  if(c.checked){
+    const cierre=x=>/\.x[1-3]$/.test(x);
+    $("pan").querySelectorAll("input[type=checkbox]:checked").forEach(o=>{if(o!==c&&(cierre(v)||cierre(o.value))){o.checked=false;st.items.delete(o.value)}});
+    st.items.add(v);$("noProb").checked=false;
+  }else st.items.delete(v);
+  if(v.endsWith(".x0")){const t=$("otroT");t.style.display=c.checked?"":"none";if(c.checked)t.focus();else delete st.otros[openI+1]}
+  if(!$("pan").querySelector(`input[value$=".x0"]:checked`))delete st.otros[openI+1];
+});
+$("sheet").addEventListener("input",e=>{if(e.target.id==="otroT")st.otros[openI+1]=e.target.value.slice(0,150)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
+
+/* ---------- 5. Qué provocó + enviar ---------- */
+const drawS4=()=>{
+  const reales=[...st.items].filter(isProb);
+  let h="";
+  if(!reales.length){h=`<p class="lead">No marcó problemas. Puede enviar su respuesta así.</p>`;$("send").textContent="Enviar mi respuesta"}
+  else{
+    h+=`<h3>De los problemas que marcó, seleccione uno</h3><div class="pick">`+reales.map(x=>{const [c,k]=x.split(".");const t=TEMAS[c-1];const txt=k==="x0"?(st.otros[c]||XL[0]):t.sh[k-1];
+      return `<label class="pk"><input type="radio" name="caso" value="${x}" ${st.caso===x||(!st.caso&&x===reales[0])?"checked":""}><span>${esc(txt)}<small>${esc(t.n)}</small></span></label>`}).join("")+`</div>`;
+    h+=`<h3 class="q4">1. ¿Dónde y cuándo ocurrió?</h3><p class="hint">Si no recuerda la hora exacta, indique una aproximada.</p><input type="text" id="evDonde" maxlength="150" placeholder="Lugar" value="${esc(st.ev.d)}"><input type="text" id="evCuando" maxlength="100" placeholder="Hora aproximada" value="${esc(st.ev.c)}">
+    <h3 class="q4">2. ¿Qué se esperaba que ocurriera en esa etapa de la operación y qué observó?</h3><textarea id="evEsp" maxlength="600">${esc(st.ev.e)}</textarea>
+    <h3 class="q4">3. ¿Qué consecuencia tuvo?</h3><div class="cons" id="consOpts">`+CONS.map(c=>`<button class="cn" style="--c:${c.c}" data-v="${esc(c.n)}" aria-pressed="${st.cons===c.n}">${esc(c.n)}</button>`).join("")+`</div>
+    <h3 class="q4">4. ¿Con qué registro se podría comprobar?</h3><p class="hint">Bitácora, registro de radio o GPS, parte operativo u otra fuente. Si conoce el folio, anótelo.</p><input type="text" id="evReg" maxlength="150" value="${esc(st.ev.r)}">`}
+  $("s4body").innerHTML=h;
+};
+$("s4body").addEventListener("click",e=>{const b=e.target.closest(".cn");if(!b)return;st.cons=b.dataset.v;$("consOpts").querySelectorAll(".cn").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+$("s4body").addEventListener("input",e=>{const m={evDonde:"d",evCuando:"c",evEsp:"e",evReg:"r"}[e.target.id];if(m)st.ev[m]=e.target.value});
+$("s4body").addEventListener("change",e=>{if(e.target.name==="caso")st.caso=e.target.value});
+$("send").addEventListener("click",()=>{
+  const items=[...st.items],con=items.some(isProb);
+  const v=id=>($(id)?$(id).value:"");
+  const sel=document.querySelector("input[name=caso]:checked");
+  const r={folio,dep:st.dep,mesa:"",otraDep:st.dep==="OTRA"?($("otraSel").selectedIndex===OTRAS.length-1?$("otra").value:$("otraSel").value):"",niv:st.niv,items,sinProblemas:$("noProb").checked,otros:st.otros,
+    caso:con&&sel?sel.value:"",donde:con?v("evDonde"):"",cuando:con?v("evCuando"):"",esperado:con?v("evEsp"):"",cons:(con&&st.cons)||"Sin dato",registro:con?v("evReg"):""};
+  r.vida=r.cons===RIESGO;
+  const done=()=>{MINE.push(r);st.last=folio;$("sendMsg").textContent="";$("send").disabled=false;st.sel=null;go(5)};
+  $("send").disabled=true;
+  if(!GAS){done();return}
+  $("sendMsg").textContent="Guardando…";
+  google.script.run.withSuccessHandler(done).withFailureHandler(()=>{$("send").disabled=false;$("sendMsg").innerHTML='<span class="err">No se guardó. Revise su conexión e inténtelo otra vez.</span>'}).guardar(r);
+});
+
+/* ---------- 6. Resultados en vivo ---------- */
+const lista=()=>{const m=new Map();REMOTE.forEach(r=>m.set(r.folio,r));MINE.forEach(r=>m.set(r.folio,r));return [...m.values()]};
+const calc=L=>{
+  const n=L.length,t=TEMAS.map(()=>({n:0,pct:0,vida:0,deps:new Set(),it:{}}));
+  L.forEach(r=>{const seen=new Set();(r.items||[]).forEach(x=>{if(!isProb(x))return;const i=temaDe(x)-1;if(!t[i])return;t[i].it[x]=(t[i].it[x]||0)+1;if(!seen.has(i)){seen.add(i);t[i].n++;t[i].deps.add(r.dep);if(r.vida)t[i].vida++}})});
+  t.forEach(s=>{s.pct=n?Math.round(100*s.n/n):0;s.deps=s.deps.size});
+  const rank=t.map((s,i)=>i).filter(i=>t[i].n>0).sort((a,b)=>prioridad(t[b])-prioridad(t[a])||t[b].n-t[a].n);
+  const cons={};L.forEach(r=>{const k=r.cons||"Sin dato";cons[k]=(cons[k]||0)+1});
+  return {n,t,rank,cons};
+};
+const drawLive=()=>{
+  const all=lista();
+  $("cnt").textContent=all.length+" respuestas";$("cnt2").textContent=all.length;
+  const dcnt={};all.forEach(r=>dcnt[r.dep]=(dcnt[r.dep]||0)+1);
+  $("rdep").innerHTML=`<button class="chip" data-d="ALL" aria-pressed="${st.rdep==="ALL"}">Todos <b>${all.length}</b></button>`+Object.keys(dcnt).sort((a,b)=>dcnt[b]-dcnt[a]).map(v=>`<button class="chip" data-d="${v}" aria-pressed="${st.rdep===v}">${DEPNAME[v]||v} <b>${dcnt[v]}</b></button>`).join("");
+  const L=st.rdep==="ALL"?all:all.filter(r=>r.dep===st.rdep),S=calc(L);
+  if(!S.n){$("rt").textContent="Aún no hay respuestas";$("rs").textContent="Sea la primera persona en responder.";}
+  else if(!S.rank.length){$("rt").textContent="Nadie señaló problemas";$("rs").textContent=`${S.n} respuesta${S.n>1?"s":""}`}
+  else{const a=S.rank[0],b=S.rank[1];
+    $("rt").innerHTML=`${S.t[a].pct}% señala «${esc(TEMAS[a].n)}»${b!=null?` y ${S.t[b].pct}% «${esc(TEMAS[b].n)}»`:""}`;
+    $("rs").textContent=`${S.n} respuesta${S.n>1?"s":""} · ${new Set(L.map(r=>r.dep)).size} dependencia${new Set(L.map(r=>r.dep)).size>1?"s":""} · se actualiza solo`}
+  $("you").innerHTML=st.last?`<div class="you-note"><b>Su respuesta ya está aquí.</b> Los temas que usted marcó llevan un punto naranja.</div>`:"";
+  if(st.sel==null&&S.rank.length)st.sel=S.rank[0];
+  $("fishL").innerHTML=fishHTML(true,S);
+  /* detalle */
+  const i=st.sel;
+  if(i==null||!S.t[i]){$("detail").innerHTML=`<p class="hint" style="margin:0">Toque un tema del pescado para ver los problemas que más se repiten.</p>`}
+  else{const s=S.t[i],its=Object.entries(s.it).sort((a,b)=>b[1]-a[1]).slice(0,4);
+    $("detail").innerHTML=`<h3>${esc(TEMAS[i].n)} · ${s.pct}% de las respuestas</h3><p class="hint">${s.n} persona${s.n===1?"":"s"} · ${s.deps} dependencia${s.deps===1?"":"s"}${s.vida?` · <b style="color:var(--risk)">${s.vida} con mayor exposición al riesgo</b>`:""}</p>`+
+      (its.length?its.map(([x,v],k)=>{const kk=x.split(".")[1],txt=kk==="x0"?"Otro problema":TEMAS[i].sh[kk-1];return `<div class="pb ${k===0?"hot":""}"><div>${esc(txt)}<div class="tr"><i style="width:${S.n?100*v/S.n:0}%"></i></div></div><b>${S.n?Math.round(100*v/S.n):0}%</b></div>`}).join(""):`<p class="hint">Nadie marcó problemas en este tema.</p>`)}
+  /* lo que más se repite */
+  const flat=[];S.t.forEach((s,ti)=>Object.entries(s.it).forEach(([x,v])=>{const kk=x.split(".")[1];flat.push({x,v,txt:kk==="x0"?"Otro problema":TEMAS[ti].sh[kk-1],t:TEMAS[ti].n})}));
+  flat.sort((a,b)=>b.v-a.v);
+  $("top").innerHTML=flat.length?flat.slice(0,5).map((f,k)=>`<div class="pb ${k<3?"hot":""}"><div>${esc(f.txt)} <span style="color:var(--mut);font-size:12px">· ${esc(f.t)}</span><div class="tr"><i style="width:${S.n?100*f.v/S.n:0}%"></i></div></div><b>${S.n?Math.round(100*f.v/S.n):0}%</b></div>`).join(""):`<p class="hint">Todavía no hay datos.</p>`;
+  /* consecuencias */
+  const ct=Object.values(S.cons).reduce((a,b)=>a+b,0);
+  $("consB").innerHTML=ct?`<div class="seg">${CONS.concat([{n:"Sin dato",c:"#e4dfd5"}]).filter(c=>S.cons[c.n]).map(c=>`<i style="width:${100*S.cons[c.n]/ct}%;background:${c.c}" data-tip="${esc(c.n)}: ${S.cons[c.n]}"></i>`).join("")}</div><div class="leg">${CONS.concat([{n:"Sin dato",c:"#e4dfd5"}]).filter(c=>S.cons[c.n]).map(c=>`<span><i style="background:${c.c}"></i>${esc(c.n)} ${Math.round(100*S.cons[c.n]/ct)}%</span>`).join("")}</div>`:`<p class="hint">Todavía no hay datos.</p>`;
+};
+$("s5").addEventListener("click",e=>{const d=e.target.closest("[data-d]"),t=e.target.closest(".t");
+  if(d){st.rdep=d.dataset.d;st.sel=null;drawLive()}else if(t){st.sel=+t.dataset.i;drawLive()}});
+
+/* ---------- Texto emergente ---------- */
+const tip=$("tip");
+const hideTip=()=>{tip.style.display="none"};
+const placeTip=(x,y)=>{const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.max(8,Math.min(innerWidth-w-8,x+14))+"px";tip.style.top=Math.max(8,Math.min(innerHeight-h-8,y+14))+"px"};
+document.addEventListener("pointerover",e=>{const t=e.target.closest("[data-tip]");if(!t||cur===undefined)return hideTip();tip.innerHTML=t.dataset.tip;tip.style.display="block";placeTip(e.clientX,e.clientY)});
+document.addEventListener("pointermove",e=>{if(tip.style.display==="block")placeTip(e.clientX,e.clientY)});
+document.addEventListener("pointerout",e=>{if(!e.relatedTarget||!e.relatedTarget.closest||!e.relatedTarget.closest("[data-tip]"))hideTip()});
+document.addEventListener("pointerdown",e=>{if(e.pointerType==="touch"){const t=e.target.closest("[data-tip]");if(t){tip.innerHTML=t.dataset.tip;tip.style.display="block";placeTip(e.clientX,e.clientY)}else hideTip()}});
+
+/* ---------- Lectura en vivo ---------- */
+let firma="";
+const cargar=()=>google.script.run.withSuccessHandler(d=>{if(!Array.isArray(d))return;const f=JSON.stringify(d);if(f===firma)return;firma=f;REMOTE=d;$("cnt").textContent=lista().length+" respuestas";$("cnt2").textContent=lista().length;if(cur===5&&!$("sheet").classList.contains("on"))drawLive()}).leer();
+if(GAS){google.script.run.withSuccessHandler(showQR).urlApp();cargar();setInterval(cargar,20000)}
+else{$("qr").textContent="Aquí irá el QR";$("cnt").textContent=lista().length+" respuestas";$("cnt2").textContent=lista().length}
+go(0);
+}
+</script>
+</body>
+</html>
