@@ -297,11 +297,11 @@ input[type=range]{flex:1;min-width:160px;accent-color:var(--rojo);padding:0;bord
       <div class="lyr" id="lyr" hidden>
         <button class="x" id="lyrX" type="button" aria-label="Cerrar capas">✕</button>
         <h4>Mapa base</h4>
-        <label><input type="radio" name="bm" value="claro" checked> Claro (limpio)</label><label><input type="radio" name="bm" value="calles"> Calles</label><label><input type="radio" name="bm" value="satelite"> Satélite</label><label><input type="radio" name="bm" value="topo"> Relieve</label><label><input type="radio" name="bm" value="ninguno"> Sin mapa base</label>
+        <label><input type="radio" name="bm" value="claro"> Claro (limpio)</label><label><input type="radio" name="bm" value="calles" checked> Calles</label><label><input type="radio" name="bm" value="satelite"> Satélite</label><label><input type="radio" name="bm" value="topo"> Relieve</label><label><input type="radio" name="bm" value="ninguno"> Sin mapa base</label>
         <h4>Incidentes</h4>
         <label><input type="checkbox" id="cCalor" checked> Mapa de calor</label><label><input type="checkbox" id="cPts"> Puntos</label><label><input type="checkbox" id="cIco"> Iconos</label>
         <h4>Bomberos</h4><label><input type="checkbox" id="cEst" checked> Estaciones</label>
-        <h4>Lluvia</h4><label><input type="checkbox" id="cRain" checked> Lluvia estimada (NASA)</label>
+        <h4>Lluvia</h4><label><input type="checkbox" id="cRain"> Lluvia estimada (NASA)</label>
         <h4>Hidrografía (INEGI)</h4>
         <label><input type="checkbox" id="cAP" checked> Arroyos principales</label><label><input type="checkbox" id="cAA"> Afluentes</label><label><input type="checkbox" id="cAS"> Subarroyos</label><label><input type="checkbox" id="cSub"> Subcuencas</label>
         <h4>Ajustes del calor</h4>
@@ -585,7 +585,7 @@ const enPoli=(la,lo,anillos)=>anillos.some(a=>{let d=false;for(let i=0,k=a.lengt
 const CON_LOC=ROWS.filter(r=>r[2]!=null),EN_SUB=HIDRO.subcuencas.map(h=>[h.nombre,CON_LOC.filter(r=>enPoli(r[2],r[3],h.anillos)).length]);
 let HAR=null,HSU=null;
 let LM=null,LG=null,RL=null,HEAT=null,ESTL=null,RTL=null,BASE=null,fitted=false;
-const S={ap:true,aa:false,as:false,sub:false,route:null,base:"claro",calor:true,pts:false,est:true,rain:true,R:24,I:6,basis:"acum"};
+const S={ap:true,aa:false,as:false,sub:false,route:null,base:"calles",calor:true,pts:false,est:true,rain:false,R:24,I:6,basis:"acum"};
 const BM={
   claro:()=>[L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",{maxZoom:16,zIndex:1,attribution:"Mapa base © Esri, HERE, Garmin, OpenStreetMap"}),L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}",{maxZoom:16,pane:"labs"})],
   calles:()=>[L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,zIndex:1,attribution:"© OpenStreetMap"})],
@@ -626,7 +626,7 @@ const initMap=()=>{
   RTL=L.layerGroup().addTo(LM);
   if(S.est)ESTL.addTo(LM);
   HEAT=L.heatLayer([],{radius:S.R,blur:S.R*.8,minOpacity:.25,gradient:{.2:"#ffffb2",.4:"#fecc5c",.6:"#fd8d3c",.8:"#f03b20",1:"#bd0026"}});
-  {const rd=HEAT._redraw;HEAT._redraw=function(){if(this._map)rd.call(this)}}  /* evita el redibujado tras apagar la capa */
+  {const rd=HEAT._redraw;HEAT._redraw=function(){if(this._map&&this._canvas.width&&this._canvas.height)rd.call(this)}}  /* evita el redibujado tras apagar la capa */
   LG=L.layerGroup().addTo(LM);
   LM.on("zoomend",()=>renderMap());
   LM.on("click",tocarCalor);
@@ -687,7 +687,7 @@ const verVista=()=>{
 $("segV").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;
   if(b.dataset.v==="ico")S.ic=true;else{S.ic=false;S.calor=true;S.pts=false}
   if(LM)LM.closePopup();verVista();renderMap()});
-$("bBase").addEventListener("click",()=>setBase(S.base==="ninguno"?(S.prev||"claro"):"ninguno"));
+$("bBase").addEventListener("click",()=>setBase(S.base==="ninguno"?(S.prev||"calles"):"ninguno"));
 $("lyrX").addEventListener("click",()=>{$("lyr").hidden=true;$("bLyr").setAttribute("aria-expanded","false")});
 $("bCity").addEventListener("click",()=>{if(LM)fitCity()});
 $("bLyr").addEventListener("click",()=>{const p=$("lyr");p.hidden=!p.hidden;$("bLyr").setAttribute("aria-expanded",!p.hidden)});
