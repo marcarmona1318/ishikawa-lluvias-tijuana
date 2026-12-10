@@ -117,14 +117,14 @@ textarea{min-height:70px;resize:vertical}
 .t.sel{outline:3px solid var(--ink);outline-offset:1px}
 .t .you{position:absolute;right:10px;bottom:10px;width:9px;height:9px;border-radius:50%;background:var(--acc)}
 @media(min-width:760px){
- .fish{display:grid;grid-template-columns:repeat(5,1fr) 150px;grid-template-rows:auto 16px auto;column-gap:10px;padding-left:0;border-left:0}
+ .fish{display:grid;grid-template-columns:repeat(4,1fr) 150px;grid-template-rows:auto 16px auto;column-gap:10px;padding-left:0;border-left:0}
  .fish .t{grid-column:var(--c);grid-row:var(--r);margin:0}
  .fish .t::before{left:50%;top:auto;width:3px;height:14px;margin-left:-1px}
  .fish .t[style*="--r:1"]::before{bottom:-15px}
  .fish .t[style*="--r:3"]::before{top:-15px}
- .fish .spine{display:block;grid-column:1/6;grid-row:2;align-self:center;height:4px;background:var(--ink);border-radius:2px;position:relative}
+ .fish .spine{display:block;grid-column:1/5;grid-row:2;align-self:center;height:4px;background:var(--ink);border-radius:2px;position:relative}
  .fish .spine::after{content:"";position:absolute;right:-10px;top:-5px;border:7px solid transparent;border-left:12px solid var(--ink);border-right:0}
- .fish .head{grid-column:6;grid-row:1/4;margin:0;display:flex;flex-direction:column;justify-content:center;border-radius:60px 18px 18px 60px;padding:14px 18px 14px 28px;font-size:16px}
+ .fish .head{grid-column:5;grid-row:1/4;margin:0;display:flex;flex-direction:column;justify-content:center;border-radius:60px 18px 18px 60px;padding:14px 18px 14px 28px;font-size:16px}
  .t{min-height:92px}
 }
 .none{display:flex;gap:10px;align-items:center;background:#fff;border:1.5px dashed #bdb7aa;border-radius:14px;padding:12px 16px;font-size:15px}
@@ -261,6 +261,47 @@ input[type=range]{flex:1;min-width:160px;accent-color:var(--rojo);padding:0;bord
 .en{height:24px;min-width:24px;padding:0 4px;box-sizing:border-box;border-radius:12px;background:#2a1a17;color:#fff;border:2px solid #fff;font:700 11px/20px system-ui,sans-serif;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.45)}
 .rn{width:22px;height:22px;border-radius:50%;background:#c8102e;color:#fff;border:2px solid #fff;font:700 11px/18px system-ui,sans-serif;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.45)}
 .rtl{margin:8px 0 0;padding-left:22px;font-size:14px;line-height:1.5}.rtl li{padding:2px 0}.rtl li.ret{list-style:none;margin-left:-22px;color:var(--mut);font-style:italic;border-top:1px dashed var(--line);padding:5px 0}
+
+#fishL .t svg.mi{width:34px;height:34px;margin-bottom:4px;overflow:hidden}
+#fishL .t svg.mi *{stroke:var(--ink);stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#fishL .t svg.mi .r{stroke:var(--rojo)} #fishL .t svg.mi .fr{fill:var(--rojo);stroke:none} #fishL .t svg.mi .fw{fill:#9fc3e0;stroke:none} #fishL .t svg.mi .fy{fill:#ffd36b;stroke:none}
+#fishL .t svg.mi .a{animation-play-state:paused} #fishL .t svg.mi.go .a{animation-play-state:running}
+#fishL .t::before{height:var(--bw,3px);transition:height .6s cubic-bezier(.22,1,.36,1)}
+#fishL .t.lead1::before{background:var(--rojo)}
+#fishL .t.nuevo{animation:tnuevo 1.2s ease-out}
+@keyframes tnuevo{0%{box-shadow:0 0 0 0 rgba(200,16,46,.45)}100%{box-shadow:0 0 0 14px rgba(200,16,46,0)}}
+#fishL .head{position:relative}
+#fishL .head.nueva{animation:latido .5s cubic-bezier(.22,1,.36,1)}
+#fishL .head.nueva::after{content:"";position:absolute;inset:0;border-radius:inherit;border:3px solid var(--rojo);animation:onda 1.1s ease-out forwards;pointer-events:none}
+@keyframes latido{50%{transform:scale(1.05)}}
+@keyframes onda{from{opacity:.8;transform:scale(1)}to{opacity:0;transform:scale(1.35)}}
+@media(min-width:760px){#fishL .t::before{height:14px;width:var(--bw,3px);margin-left:calc(var(--bw,3px)/-2);transition:width .6s cubic-bezier(.22,1,.36,1)}}
+@keyframes fall{from{transform:translateY(-6px);opacity:0}30%{opacity:1}to{transform:translateY(14px);opacity:0}}
+@keyframes wave{from{transform:scale(.4);opacity:1}to{transform:scale(1.6);opacity:0}}
+@keyframes win{0%,100%{fill:#fff}50%{fill:#ffd36b}}
+@keyframes shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg)}40%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(6deg)}}
+@keyframes drive{from{transform:translateX(-40px)}to{transform:translateX(40px)}}
+@keyframes rise{0%,100%{transform:scaleY(.15)}60%{transform:scaleY(1)}}
+@keyframes blink{0%,49%{fill:var(--rojo)}50%,100%{fill:#fff}}
+@keyframes glow{0%,100%{opacity:.15}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){#fishL *,#fishL .head::after{animation:none!important;transition:none!important}}
+
+#s5 .hero .q{margin:0 0 4px;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#ffd9de}
+#s5 .q{text-decoration:none!important;border:0!important}
+#s5 .card .q{margin:0 0 2px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--rojo)}
+#s5 .card h3{margin:0 0 4px;font-size:18px;line-height:1.3}
+#s5 #consB .pb{grid-template-columns:1fr 64px}
+#s5 #consB .pb b{font-size:13px;white-space:nowrap}
+#s5 .nota-m{margin:-4px 0 14px;font-size:12.5px;color:var(--mut)}
+#s5 .you-note{padding:8px 14px;font-size:13.5px}
+#s5 details.pb{display:block}
+#s5 details.pb summary{display:grid;grid-template-columns:1fr 64px;gap:10px;align-items:center;cursor:pointer;list-style:none}
+#s5 details.pb summary::-webkit-details-marker{display:none}
+#s5 details.pb summary b{text-align:right;font-size:13px;white-space:nowrap}
+#s5 details.pb summary b small{font-weight:400;color:var(--mut)}
+#s5 details.pb .orig{margin:6px 0 2px;padding:8px 10px;background:#f7f3ec;border-radius:8px;font-size:13px;color:var(--mut);line-height:1.4}
+#s5 details.pb .ver{font-size:11.5px;color:var(--mut);margin-left:4px}
+#s5 details.pb[open] .ver{display:none}
 </style>
 </head>
 <body>
@@ -343,14 +384,14 @@ input[type=range]{flex:1;min-width:160px;accent-color:var(--rojo);padding:0;bord
 
 <section class="sl" id="s5">
   <p class="kick">Resultados en vivo</p>
-  <div class="hero"><h2 id="rt">Aún no hay respuestas</h2><p id="rs"></p></div>
+  <div class="hero"><p class="q">¿Dónde se concentran los problemas?</p><h2 id="rt">Aún no hay respuestas</h2><p id="rs"></p></div>
   <div id="you"></div>
   <div class="chips" id="rdep"></div>
   <div class="fish" id="fishL"></div>
-  <div class="card" id="detail"></div>
+  <p class="nota-m">Cada persona puede marcar varios temas; por eso los porcentajes suman más de 100.</p>
   <div class="grid2">
-    <div class="card"><h3>Lo que más se repite</h3><div id="top"></div></div>
-    <div class="card"><h3>Qué provocó</h3><div id="consB"></div></div>
+    <div class="card" id="detail"></div>
+    <div class="card" id="consB"></div>
   </div>
 </section>
 </main>
@@ -386,18 +427,16 @@ const LUT=new Map([[0,118,78,0.1],[0,120,75,0.11],[0,123,72,0.12],[0,126,69,0.12
 const EST=[["CENTRAL",32.539245,-117.035771],["ESTACION 1",32.539245,-117.035771],["ESTACION 2",32.506977,-116.9761],["ESTACION 3",32.457712,-116.85894],["ESTACION 4",32.537524,-116.922034],["ESTACION 5",32.468712,-116.971261],["ESTACION 6",32.488253,-117.040376],["ESTACION 7",32.511536,-117.069098],["ESTACION 8",32.498492,-116.905382],["ESTACION 9",32.455525,-116.918562],["ESTACION 10",32.521378,-117.112662],["ESTACION 11",32.494352,-116.868683],["ESTACION 12",32.438483,-117.0426],["ESTACION 13",32.458219,-116.821322],["ESTACION 14",32.523156,-117.123794],["ESTACION 15",32.375882,-116.932493],["ESTACION 16",32.513573,-116.745225],["ESTACION 17",32.530325,-116.978722],["ESTACION 18",32.407162,-116.936831]]; /* [nombre, lat, lon] */
 
 /* ---------- Cuestionario Ishikawa. DOC = texto original del Word; sh = frase corta (redacción propia, por revisar) ---------- */
-const DOC=[{"pq":"¿El pronóstico y las alertas sirvieron para prepararse?","it":["El pronóstico se emitió tardíamente y dejó poco tiempo para preparar el operativo.","El pronóstico era demasiado general para decidir qué hacer en las zonas críticas.","El pronóstico indicaba el nivel de riesgo, pero no qué medidas tomar.","Las actualizaciones del pronóstico no llegaron a tiempo cuando cambiaron las condiciones meteorológicas.","El pronóstico no llegó al personal encargado de ajustar el operativo.","No se emitieron alertas tempranas específicas para las zonas críticas.","El atlas de riesgos se aprovechó poco para tomar medidas preventivas o emitir alertas."]},{"pq":"¿Estuvo claro quién mandaba y cómo coordinarse en el lugar?","it":["En el lugar del incidente no estaba claro quién estaba al mando o podía tomar decisiones.","Dos corporaciones dieron instrucciones diferentes para el mismo incidente o sector.","Se pasó un incidente a otra institución sin confirmar que se haría cargo.","Una solicitud de apoyo entre corporaciones quedó sin respuesta mientras aumentaba la demanda.","Los mandos manejaban información diferente sobre los incidentes activos, las unidades disponibles o las zonas prioritarias.","Las dependencias no contaban con una frecuencia de radio común para coordinarse en el sitio.","No se aplicó el Sistema de Mando de Incidentes."]},{"pq":"¿Funcionaron los protocolos, la dirección y el CMOE?","it":["No había protocolos para guiar la respuesta operativa.","El personal operativo no conoció los protocolos a tiempo.","No se instaló el Centro Municipal de Operaciones de Emergencia (CMOE).","La sede del CMOE era insegura o poco adecuada.","El CMOE no tenía espacio suficiente para los funcionarios que debían trabajar ahí.","Al CMOE le faltaba equipo para operar, como una planta eléctrica, radios o computadoras.","En el CMOE no estaba claro qué debía hacer cada integrante.","No se convocó a la Directiva Consultiva Ciudadana y Científica.","Los equipos del CMOE tuvieron dificultades para compartir información.","Los equipos de evaluación de daños y necesidades comenzaron a trabajar tarde."]},{"pq":"¿Las llamadas y el envío de unidades fueron ágiles?","it":["Algunas llamadas al 911 tardaron mucho en ser contestadas o quedaron sin atención.","Pasó demasiado tiempo entre la recepción del reporte y el envío de una unidad.","Un reporte mantuvo una prioridad baja a pesar de que la información disponible indicaba riesgo para la vida.","Una ubicación incompleta o incorrecta dificultó encontrar el lugar del incidente.","Se duplicó el envío de unidades para atender un mismo incidente.","Faltó un mecanismo ágil para asignar servicios y darle seguimiento a los grupos voluntarios."]},{"pq":"¿Alcanzaron el personal, las unidades y el equipo?","it":["Los recursos disponibles no alcanzaron para atender todos los incidentes que ocurrieron al mismo tiempo.","Faltó personal capacitado para una tarea específica, como rescatar a alguien en una corriente o ayudar en una evacuación.","La unidad enviada no llevaba el equipo adecuado para las condiciones del incidente.","Una unidad o un equipo indispensable dejó de estar disponible por avería, mantenimiento o falta de combustible o insumos.","La tripulación perdió contacto con despacho por fallas de radio, telefonía o datos.","La ubicación inicial de las unidades aumentó el tiempo de respuesta."]},{"pq":"¿Resistieron el drenaje pluvial y la infraestructura?","it":["Había rejillas, entradas de drenaje pluvial o conductos tapados por residuos o sedimentos.","Un canal, una alcantarilla, un cruce pluvial o un desarenador se saturó o se desbordó.","Registros abiertos, tapas fuera de lugar, erosión u otros daños hicieron más peligrosa la vía pública.","Un corte de luz o una falla de bombeo afectó una instalación necesaria para el drenaje o la respuesta.","Al comenzar las lluvias, todavía faltaba limpiar, reparar o rehabilitar un punto que ya había fallado otras veces.","La falla de infraestructura continuó mientras la dependencia responsable tenía pendiente atender el aviso.","La demora en atender una falla de infraestructura provocó accidentes o daños adicionales."]},{"pq":"¿Se vigilaron los puntos de riesgo y se controlaron las vialidades?","it":["Durante el periodo de mayor riesgo, quedó sin vigilancia un punto donde ya se sabía que podía haber inundaciones o deslaves.","El cruce o la vialidad se cerró físicamente cuando ya había personas o vehículos expuestos al peligro.","Personas o vehículos siguieron entrando a un tramo peligroso por falta de señalización o por barreras insuficientes.","La tripulación encontró un tramo cerrado o intransitable que seguía marcado como abierto en la información operativa.","Un desvío dirigió el tráfico hacia otro tramo inundado o dificultó el paso de las unidades de auxilio.","Una colonia o un sector quedó con acceso limitado y no se conocía una ruta alterna segura."]},{"pq":"¿Funcionaron los avisos de evacuación y los refugios?","it":["Los avisos no daban suficiente detalle para saber qué calles evitar, cuándo salir o adónde ir.","Se difundieron instrucciones contradictorias sobre cierres, evacuaciones o refugios abiertos.","Parte de la población en riesgo no recibió los avisos por barreras de conectividad, idioma o accesibilidad.","Personas que necesitaban ayuda para evacuar tuvieron que esperar transporte, asistencia física o una unidad adecuada.","El personal orientó o trasladó a personas sin saber si el refugio estaba abierto, tenía cupo o era accesible.","Faltaba parte del equipamiento del refugio cuando llegaron las primeras personas evacuadas.","Al llegar al refugio, alguna persona encontró barreras de acceso o no pudo recibir el apoyo que necesitaba."]},{"pq":"¿Quedó registro completo de lo que pasó?","it":["Faltaban horas clave en el registro, como la de asignación, salida, llegada o cierre.","Las instituciones usaron referencias distintas para el mismo incidente y no pudieron vincular sus registros.","En el cambio de turno se perdió información sobre incidentes pendientes, prioridades o recursos ya asignados.","Un reporte aparecía como enviado a otra área o cerrado, pero el registro no indicaba qué pasó en el sitio.","Se registró una nueva solicitud por un problema que continuaba sin relacionarla con el incidente anterior.","El balance mezcló llamadas, reportes, servicios y personas atendidas, y dificultó saber cuántos incidentes seguían pendientes."]},{"pq":"¿Los avisos a la población fueron claros y a tiempo?","it":["Los avisos a la población se difundieron tarde.","Los avisos a la población eran confusos o difíciles de entender.","Los avisos eran tan generales que la población no podía identificar qué hacer."]}];
+const DOC=[{"tema":"Pronósticos y Sistema de Alertamiento","it":["El pronóstico o sus actualizaciones no llegaron a tiempo al personal encargado de preparar o ajustar el operativo.","El pronóstico era demasiado general para saber qué zonas priorizar y qué medidas específicas tomar.","Se usó poco el atlas de riesgos para tomar medidas preventivas.","No se alertó a la población o se emitieron alertas tardías."],"pq":"Durante la preparación, la respuesta o el seguimiento de las lluvias del 1 de diciembre de 2026, ¿Qué problemas observó directamente o encontró en los registros operativos de su área? Marque todas las opciones que correspondan."},{"tema":"Coordinación Operativa","it":["No se aplicó el Sistema de Mando de Incidentes (SMI) o no estaba claro quién podía tomar decisiones en los sitios del incidente.","Las corporaciones daban instrucciones distintas, manejaban información diferente o no estaban coordinadas entre sí.","Se carecía de una frecuencia de radio común para comunicación entre mandos de las diferentes corporaciones.","Se asignaron incidentes a otras instituciones sin confirmar que los atendería, o quedaron solicitudes de apoyo sin respuesta."],"pq":"Durante la preparación, la respuesta o el seguimiento de las lluvias del 1 de diciembre de 2026, ¿Qué problemas observó directamente o encontró en los registros operativos de su área? Marque todas las opciones que correspondan."},{"tema":"Mando y Dirección Estratégica","it":["Faltaron protocolos de respuesta o se dieron a conocer tardíamente al personal operativo.","No se instaló el Centro Municipal de Operaciones de Emergencia (CMOE) o su sede tenía problemas de seguridad, acceso, espacio o equipamiento.","Hubo fallas de coordinación estratégica, como funciones poco claras en el CMOE, dificultades para compartir información, y/o retrasos en la evaluación de daños y necesidades.","No se convocó a la Directiva Consultiva Ciudadana y Científica al CMOE."],"pq":"Durante la preparación, la respuesta o el seguimiento de las lluvias del 1 de diciembre de 2026, ¿Qué problemas observó directamente o encontró en los registros operativos de su área? Marque todas las opciones que correspondan."},{"tema":"Recepción y Despacho","it":["Las llamadas al 911 tardaron en contestarse o quedaron sin atención, o hubo demoras en el envío de unidades.","Se dio baja prioridad a reportes con riesgo para la vida.","Se duplicó el envío de unidades o faltó un mecanismo ágil para asignar tareas a los grupos voluntarios y darles seguimiento.","Se dificultó la localización de incidentes por direcciones incompletas o incorrectas."],"pq":"Durante la preparación, la respuesta o el seguimiento de las lluvias del 1 de diciembre de 2026, ¿Qué problemas observó directamente o encontró en los registros operativos de su área? Marque todas las opciones que correspondan."},{"tema":"Personal, Unidades y Logística","it":["Faltaron unidades para atender incidentes simultáneos.","Las unidades carecían del equipo adecuado o quedaron fuera de servicio por averías, mantenimiento o falta de combustible o insumos.","Faltó personal capacitado para rescates y evacuaciones.","La ubicación inicial de las unidades retrasó la respuesta.","La unidades perdieron contacto por fallas de radio, telefonía o datos."],"pq":"Durante la preparación, la respuesta o el seguimiento de las lluvias del 1 de diciembre de 2026, ¿Qué problemas observó directamente o encontró en los registros operativos de su área? Marque todas las opciones que correspondan."},{"tema":"Infraestructura y Mantenimiento","it":["Hubo obstrucciones, saturación, desbordamientos o fallas en el sistema de drenaje pluvial.","Los registros abiertos, las tapas fuera de lugar o la erosión aumentaron el peligro en la vía pública.","Al comenzar las lluvias, quedó mantenimiento pendiente en puntos con fallas recurrentes.","Se tardó en atender averías que prolongaron el riesgo o causaron accidentes o daños adicionales."],"pq":"Durante la preparación, la respuesta o el seguimiento de las lluvias del 1 de diciembre de 2026, ¿Qué problemas observó directamente o encontró en los registros operativos de su área? Marque todas las opciones que correspondan."},{"tema":"Prevención Territorial y Movilidad","it":["Los puntos con riesgo conocido de inundación o deslave quedaron sin vigilancia o se cerraron cuando ya había personas o vehículos en peligro.","La señalización o las barreras permitieron el paso a tramos peligrosos, o la información operativa seguía mostrando como abiertos tramos cerrados o intransitables.","Los desvíos llevaron el tráfico a tramos inundados, dificultaron el paso de unidades de auxilio o dejaron a sectores sin una ruta alterna segura conocida."],"pq":"Durante la preparación, la respuesta o el seguimiento de las lluvias del 1 de diciembre de 2026, ¿Qué problemas observó directamente o encontró en los registros operativos de su área? Marque todas las opciones que correspondan."},{"tema":"Evacuación y Refugios","it":["No se publicaron las ubicaciones de los refugios.","Los avisos sobre cierres de vialidades y evacuaciones no llegaron a parte de la población por barreras de conectividad, idioma o accesibilidad.","Las personas que necesitaban ayuda para evacuar tuvieron que esperar apoyo o transporte, o el personal trasladó sin confirmar si el refugio estaba abierto, tenía cupo o era accesible.","Al recibir a las personas evacuadas, los refugios tenían equipo incompleto, barreras de acceso o dificultades para brindar el apoyo necesario."],"pq":"Durante la preparación, la respuesta o el seguimiento de las lluvias del 1 de diciembre de 2026, ¿Qué problemas observó directamente o encontró en los registros operativos de su área? Marque todas las opciones que correspondan."}];
 const TEMAS=[
- {n:"Pronóstico y alertas",w:"Pronósticos y Sistema de Alertamiento",sh:["El pronóstico llegó tarde","El pronóstico fue muy general","No decía qué hacer","Los cambios no llegaron a tiempo","No llegó a quien decide","No hubo alerta temprana por zona","No se usó el atlas de riesgos"],ic:'<path d="M7 17a4 4 0 1 1 .8-7.9A5.5 5.5 0 0 1 18.5 10 3.5 3.5 0 0 1 18 17H7z"/><path d="M12 12l-2 3h3l-1 3"/>'},
- {n:"Mando en el lugar",w:"Mando y Coordinación Operativa",sh:["No se sabía quién mandaba","Dos mandos, órdenes distintas","Traspaso sin confirmar","Apoyo pedido sin respuesta","Cada mando con datos distintos","Sin radio común entre dependencias","No se usó el Mando de Incidentes"],ic:'<path d="M6 21V4"/><path d="M6 5h11l-2.5 3.5L17 12H6"/>'},
- {n:"Dirección y CMOE",w:"Mando y Dirección Estratégica",sh:["No había protocolos","Protocolos conocidos tarde","No se instaló el CMOE","Sede del CMOE insegura","CMOE sin espacio suficiente","CMOE sin equipo (planta, radios)","Funciones poco claras en el CMOE","No se convocó a la Directiva Ciudadana","Difícil compartir información","Evaluación de daños tardía"],ic:'<path d="M3 9l9-5 9 5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>'},
- {n:"911 y despacho",w:"Recepción y Despacho",sh:["Llamadas sin contestar o tardadas","Tardó el envío de la unidad","Riesgo de vida con prioridad baja","Ubicación incompleta o errónea","Unidades duplicadas en un incidente","Sin forma ágil de asignar voluntarios"],ic:'<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M19 19c0 1.5-2 2-5 2"/>'},
- {n:"Personal y unidades",w:"Personal, Unidades y Logística",sh:["No alcanzaron los recursos","Faltó personal capacitado","Unidad sin el equipo adecuado","Unidad fuera de servicio","Se perdió contacto con despacho","Unidades mal ubicadas al inicio"],ic:'<path d="M2 16V7h11v9"/><path d="M13 10h4l4 3v3h-8"/><circle cx="7" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/>'},
- {n:"Drenaje y obras",w:"Infraestructura y Mantenimiento",sh:["Rejillas o drenajes tapados","Canal o cruce desbordado","Tapas abiertas o vía dañada","Falla eléctrica o de bombeo","Punto con falla previa sin atender","Falla sin respuesta al aviso","La demora causó accidentes"],ic:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 6v12M12 6v12M16 6v12"/>'},
- {n:"Calles y cierres",w:"Prevención Territorial y Movilidad",sh:["Punto de riesgo sin vigilancia","Cierre con personas expuestas","Sin señales ni barreras","Vía cerrada figuraba abierta","Desvío a otro tramo inundado","Sector aislado sin ruta alterna"],ic:'<path d="M12 3l5 15H7z"/><path d="M9.5 11h5M5 21h14"/>'},
- {n:"Evacuación y refugios",w:"Comunicación, Evacuación y Refugios",sh:["Avisos poco claros","Instrucciones contradictorias","Avisos no llegaron a todos","Esperaron ayuda para evacuar","Refugio sin cupo o cerrado","Refugio sin equipo al llegar","Refugio con barreras de acceso"],ic:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>'},
- {n:"Registro y seguimiento",w:"Información y Seguimiento",sh:["Faltaron horas clave","Cada institución, un folio distinto","Se perdió información al cambiar turno","Reporte cerrado sin saber qué pasó","Reporte repetido sin vincular","Cifras mezcladas, pendientes sin claridad"],ic:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM8.5 12h7M8.5 16h5"/>'},
- {n:"Avisos a la población",w:"Comunicación Social",sh:["Avisos tardíos","Avisos confusos","Avisos muy generales"],ic:'<path d="M4 10v4h3l8 4V6L7 10H4z"/><path d="M18 9a4 4 0 0 1 0 6"/>'}
+ {n:"Pronóstico y alertas",w:"Pronósticos y Sistema de Alertamiento",sh:["Pronóstico tardío o sin actualizar","Pronóstico muy general","Poco uso del atlas de riesgos","Sin alerta o alerta tardía"],ic:'<path d="M7 17a4 4 0 1 1 .8-7.9A5.5 5.5 0 0 1 18.5 10 3.5 3.5 0 0 1 18 17H7z"/><path d="M12 12l-2 3h3l-1 3"/>'},
+ {n:"Coordinación en el lugar",w:"Coordinación Operativa",sh:["Sin Mando de Incidentes claro","Instrucciones o datos distintos","Sin radio común entre mandos","Traspaso o apoyo sin respuesta"],ic:'<path d="M6 21V4"/><path d="M6 5h11l-2.5 3.5L17 12H6"/>'},
+ {n:"Dirección y CMOE",w:"Mando y Dirección Estratégica",sh:["Protocolos faltantes o tardíos","CMOE no instalado o inadecuado","Fallas de coordinación en el CMOE","No se convocó a la Directiva Ciudadana"],ic:'<path d="M3 9l9-5 9 5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>'},
+ {n:"911 y despacho",w:"Recepción y Despacho",sh:["Llamadas o envíos con demora","Riesgo de vida con prioridad baja","Unidades duplicadas o voluntarios sin control","Dirección incompleta o errónea"],ic:'<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M19 19c0 1.5-2 2-5 2"/>'},
+ {n:"Personal y unidades",w:"Personal, Unidades y Logística",sh:["Faltaron unidades","Unidad sin equipo o fuera de servicio","Faltó personal capacitado","Unidades mal ubicadas al inicio","Sin contacto por radio o datos"],ic:'<path d="M2 16V7h11v9"/><path d="M13 10h4l4 3v3h-8"/><circle cx="7" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/>'},
+ {n:"Drenaje y obras",w:"Infraestructura y Mantenimiento",sh:["Drenaje tapado o desbordado","Tapas abiertas o vía erosionada","Punto con falla previa sin atender","Avería atendida tarde"],ic:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 6v12M12 6v12M16 6v12"/>'},
+ {n:"Calles y cierres",w:"Prevención Territorial y Movilidad",sh:["Riesgo sin vigilancia o cierre tardío","Paso abierto a tramos peligrosos","Desvío a tramo inundado o sin ruta"],ic:'<path d="M12 3l5 15H7z"/><path d="M9.5 11h5M5 21h14"/>'},
+ {n:"Evacuación y refugios",w:"Evacuación y Refugios",sh:["No se publicaron los refugios","Avisos no llegaron a todos","Esperaron ayuda para evacuar","Refugio sin equipo o con barreras"],ic:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>'}
 ];
 const XL=["Otro problema","No observé problemas","No tengo información","No aplica a mi función"];
 const DEPS=[{v:"BOM",n:"Bomberos",s:"BOM"},{v:"CRM",n:"Cruz Roja",s:"CRM"},{v:"PC",n:"Protección Civil",s:"PC"},{v:"C5",n:"C5",s:"C5"},{v:"OTRA",n:"Otra dependencia",s:"Otra"}];
@@ -765,18 +804,32 @@ pick("dep","dep");pick("niv","niv");
 const showQR=url=>{if(!url||!window.QRCode)return;$("qr").textContent="";new QRCode($("qr"),{text:url,width:150,height:150})};
 
 /* ---------- 4. El pescado (formulario y resultado) ---------- */
+const MINI_IC=[
+ `<path d="M18 40a9 9 0 1 1 2-17 12 12 0 0 1 23 3 7 7 0 0 1-1 14z"/><g><line class="a r" x1="22" y1="46" x2="20" y2="52" style="animation:fall 1s linear infinite"/><line class="a r" x1="31" y1="46" x2="29" y2="52" style="animation:fall 1s linear .3s infinite"/><line class="a r" x1="40" y1="46" x2="38" y2="52" style="animation:fall 1s linear .6s infinite"/></g>`,
+ `<line x1="30" y1="58" x2="30" y2="26"/><circle cx="30" cy="22" r="3" class="fr"/><g style="transform-origin:30px 22px"><circle class="a r" cx="30" cy="22" r="12" style="transform-origin:30px 22px;animation:wave 1.4s ease-out infinite"/><circle class="a r" cx="30" cy="22" r="12" style="transform-origin:30px 22px;animation:wave 1.4s ease-out .7s infinite"/></g>`,
+ `<path d="M10 24l20-12 20 12"/><rect x="14" y="26" width="32" height="30"/>${[0,1,2].map(r=>[0,1,2].map(c=>`<rect class="a" x="${18+c*9}" y="${30+r*8}" width="6" height="5" style="stroke-width:1;animation:win 1.6s ${(r*3+c)*.17}s infinite"/>`).join("")).join("")}`,
+ `<g class="a" style="transform-origin:32px 34px;animation:shake .9s ease-in-out infinite"><path d="M18 40v-6a14 14 0 0 1 28 0v6"/><rect x="14" y="38" width="8" height="12" rx="3"/><rect x="42" y="38" width="8" height="12" rx="3"/></g>`,
+ `<line x1="2" y1="56" x2="62" y2="56" style="stroke-dasharray:4 4"/><g class="a" style="animation:drive 2.2s ease-in-out infinite alternate"><rect x="18" y="34" width="20" height="14" class="fr"/><path d="M38 38h8l5 5v5H38z" class="fr"/><circle cx="24" cy="50" r="3" style="fill:#14151a;stroke:none"/><circle cx="44" cy="50" r="3" style="fill:#14151a;stroke:none"/></g>`,
+ `<rect x="12" y="18" width="40" height="36" rx="3"/><rect class="a fw" x="13" y="20" width="38" height="33" style="transform-origin:32px 53px;animation:rise 2.4s ease-in-out infinite"/><line x1="22" y1="18" x2="22" y2="54"/><line x1="32" y1="18" x2="32" y2="54"/><line x1="42" y1="18" x2="42" y2="54"/>`,
+ `<rect x="8" y="30" width="48" height="8"/><line x1="16" y1="38" x2="16" y2="56"/><line x1="48" y1="38" x2="48" y2="56"/><circle class="a" cx="16" cy="24" r="4" style="stroke:none;animation:blink 1s steps(1) infinite"/><circle class="a" cx="48" cy="24" r="4" style="stroke:none;animation:blink 1s steps(1) .5s infinite"/>`,
+ `<path d="M10 32l22-18 22 18"/><path d="M15 30v26h34V30"/><rect class="a fy" x="27" y="36" width="10" height="10" style="animation:glow 1.8s ease-in-out infinite"/><path d="M28 56v-8h8v8"/>`];
+let VIVO={dep:null,prev:null,prevN:0,hasta:{}};
 const fishHTML=(live,stats)=>{
+  const _mx=live?Math.max(1,...stats.t.map(x=>x.n)):1;
   let h=`<div class="head">${live?"Lluvias del 1 de diciembre":"Problema"}<small>${live?"Toque un tema para ver el detalle":"Respuesta a las lluvias del 1 de diciembre de 2026"}</small></div><div class="spine"></div>`;
   TEMAS.forEach((t,i)=>{
-    const col=i<5?i+1:i-4,row=i<5?1:3;
+    const _h=Math.ceil(TEMAS.length/2),col=i<_h?i+1:i-_h+1,row=i<_h?1:3;
     let cl="t",bd="",bar="",you="";
     if(live){const s=stats.t[i],r=stats.rank.indexOf(i);
-      if(s.n&&r>=0&&r<3)cl+=" top1";if(st.sel===i)cl+=" sel";
+      if(s.n&&r>=0&&r<3)cl+=" top1";if(s.n&&r===0)cl+=" lead1";if((VIVO.hasta[i]||0)>Date.now())cl+=" nuevo";if(st.sel===i)cl+=" sel";
       bd=s.n?`<span class="bd">${s.pct}%</span>`:`<span class="bd">0</span>`;bar=`<span class="bar" style="width:calc((100% - 24px)*${s.pct/100})"></span>`;
       if(st.last&&mine(i))you=`<span class="you" title="Su respuesta"></span>`}
     else{const m=[...st.items].filter(x=>temaDe(x)===i+1),p=m.filter(isProb).length,c=m.some(x=>/\.x[1-3]$/.test(x));
       if(p)cl+=" has";else if(c)cl+=" cl";bd=`<span class="bd">${p?p:c?"—":"+"}</span>`}
-    h+=`<button class="${cl}" data-i="${i}" style="--c:${col};--r:${row}"><svg viewBox="0 0 24 24" aria-hidden="true">${t.ic}</svg><span class="nm">${esc(t.n)}</span>${bd}${bar}${you}</button>`});
+    if(!live){h+=`<button class="${cl}" data-i="${i}" style="--c:${col};--r:${row}"><svg viewBox="0 0 24 24" aria-hidden="true">${t.ic}</svg><span class="nm">${esc(t.n)}</span>${bd}${bar}${you}</button>`}else{const _go=(stats.t[i].n&&stats.rank[0]===i)||(VIVO.hasta[i]||0)>Date.now();
+    const _ico=live?`<svg class="mi${_go?" go":""}" viewBox="0 0 64 64" aria-hidden="true">${MINI_IC[i]}</svg>`:`<svg viewBox="0 0 24 24" aria-hidden="true">${t.ic}</svg>`;
+    const _bw=live?`;--bw:${(3+9*stats.t[i].n/_mx).toFixed(1)}px`:"";
+    h+=`<button class="${cl}" data-i="${i}" style="--c:${col};--r:${row}${_bw}">${_ico}<span class="nm">${esc(t.n)}</span>${bd}${bar}${you}</button>`}});
   return h;
 };
 const mine=i=>(MINE.find(r=>r.folio===st.last)||{items:[]}).items.some(x=>temaDe(x)===i+1&&isProb(x));
@@ -866,24 +919,43 @@ const drawLive=()=>{
   if(!S.n){$("rt").textContent="Aún no hay respuestas";$("rs").textContent="Sea la primera persona en responder.";}
   else if(!S.rank.length){$("rt").textContent="Nadie señaló problemas";$("rs").textContent=`${S.n} respuesta${S.n>1?"s":""}`}
   else{const a=S.rank[0],b=S.rank[1];
-    $("rt").innerHTML=`${S.t[a].pct}% señala «${esc(TEMAS[a].n)}»${b!=null?` y ${S.t[b].pct}% «${esc(TEMAS[b].n)}»`:""}`;
-    $("rs").textContent=`${S.n} respuesta${S.n>1?"s":""} · ${new Set(L.map(r=>r.dep)).size} dependencia${new Set(L.map(r=>r.dep)).size>1?"s":""} · se actualiza solo`}
-  $("you").innerHTML=st.last?`<div class="you-note"><b>Su respuesta ya está aquí.</b> Los temas que usted marcó llevan un punto naranja.</div>`:"";
+    const _nd=new Set(L.map(r=>r.dep)).size;
+    $("rt").innerHTML=`${S.t[a].n} de ${S.n} persona${S.n>1?"s":""} señala${S.t[a].n>1?"n":""} «${esc(TEMAS[a].n)}»`;
+    $("rs").textContent=`${S.t[a].pct}% de las respuestas${b!=null?` · le sigue «${TEMAS[b].n}» con ${S.t[b].n}`:""} · ${S.n} respuesta${S.n>1?"s":""} de ${_nd} dependencia${_nd>1?"s":""} · se actualiza solo`}
+  $("you").innerHTML=st.last?`<div class="you-note"><b>Su respuesta ya está incluida.</b> Sus temas llevan un punto naranja.</div>`:"";
   if(st.sel==null&&S.rank.length)st.sel=S.rank[0];
+  /* qué temas subieron desde la última vez (sin destellos al cambiar de dependencia) */
+  let _nueva=false;const _ns=S.t.map(x=>x.n);
+  if(!VIVO.prev&&st.last){TEMAS.forEach((_,k)=>{if(mine(k))VIVO.hasta[k]=Date.now()+2500});_nueva=true}  /* recién envió: se animan sus temas */
+  if(VIVO.dep===st.rdep&&VIVO.prev){_ns.forEach((v,k)=>{if(v>VIVO.prev[k]){VIVO.hasta[k]=Date.now()+2500;_nueva=true}});if(S.n>VIVO.prevN)_nueva=true}
+  VIVO.dep=st.rdep;VIVO.prev=_ns;VIVO.prevN=S.n;
   $("fishL").innerHTML=fishHTML(true,S);
-  /* detalle */
-  const i=st.sel;
-  if(i==null||!S.t[i]){$("detail").innerHTML=`<p class="hint" style="margin:0">Toque un tema del pescado para ver los problemas que más se repiten.</p>`}
-  else{const s=S.t[i],its=Object.entries(s.it).sort((a,b)=>b[1]-a[1]).slice(0,4);
-    $("detail").innerHTML=`<h3>${esc(TEMAS[i].n)} · ${s.pct}% de las respuestas</h3><p class="hint">${s.n} persona${s.n===1?"":"s"} · ${s.deps} dependencia${s.deps===1?"":"s"}${s.vida?` · <b style="color:var(--risk)">${s.vida} con mayor exposición al riesgo</b>`:""}</p>`+
-      (its.length?its.map(([x,v],k)=>{const kk=x.split(".")[1],txt=kk==="x0"?"Otro problema":TEMAS[i].sh[kk-1];return `<div class="pb ${k===0?"hot":""}"><div>${esc(txt)}<div class="tr"><i style="width:${S.n?100*v/S.n:0}%"></i></div></div><b>${S.n?Math.round(100*v/S.n):0}%</b></div>`}).join(""):`<p class="hint">Nadie marcó problemas en este tema.</p>`)}
-  /* lo que más se repite */
-  const flat=[];S.t.forEach((s,ti)=>Object.entries(s.it).forEach(([x,v])=>{const kk=x.split(".")[1];flat.push({x,v,txt:kk==="x0"?"Otro problema":TEMAS[ti].sh[kk-1],t:TEMAS[ti].n})}));
-  flat.sort((a,b)=>b.v-a.v);
-  $("top").innerHTML=flat.length?flat.slice(0,5).map((f,k)=>`<div class="pb ${k<3?"hot":""}"><div>${esc(f.txt)} <span style="color:var(--mut);font-size:12px">· ${esc(f.t)}</span><div class="tr"><i style="width:${S.n?100*f.v/S.n:0}%"></i></div></div><b>${S.n?Math.round(100*f.v/S.n):0}%</b></div>`).join(""):`<p class="hint">Todavía no hay datos.</p>`;
-  /* consecuencias */
-  const ct=Object.values(S.cons).reduce((a,b)=>a+b,0);
-  $("consB").innerHTML=ct?`<div class="seg">${CONS.concat([{n:"Sin dato",c:"#e4dfd5"}]).filter(c=>S.cons[c.n]).map(c=>`<i style="width:${100*S.cons[c.n]/ct}%;background:${c.c}" data-tip="${esc(c.n)}: ${S.cons[c.n]}"></i>`).join("")}</div><div class="leg">${CONS.concat([{n:"Sin dato",c:"#e4dfd5"}]).filter(c=>S.cons[c.n]).map(c=>`<span><i style="background:${c.c}"></i>${esc(c.n)} ${Math.round(100*S.cons[c.n]/ct)}%</span>`).join("")}</div>`:`<p class="hint">Todavía no hay datos.</p>`;
+  if(_nueva){$("fishL").querySelector(".head").classList.add("nueva");clearTimeout(VIVO.tm);VIVO.tm=setTimeout(()=>{if(cur===5&&!$("sheet").classList.contains("on"))drawLive()},2600)}
+  /* bloque 2: qué falló dentro del tema elegido */
+  const i=st.sel,s=i!=null?S.t[i]:null;
+  if(!s){$("detail").innerHTML=`<p class="q">¿Qué falló?</p><p class="hint" style="margin:0">Toque un tema del pescado para ver qué problema concreto se marcó.</p>`;$("consB").innerHTML=`<p class="q">¿Qué consecuencia tuvo?</p><p class="hint" style="margin:0">Primero elija un tema.</p>`;return}
+  const its=Object.entries(s.it).sort((a,b)=>b[1]-a[1]);
+  const txtDe=x=>{const kk=x.split(".")[1];return kk==="x0"?"Otro problema":TEMAS[i].sh[kk-1]};
+  const origDe=x=>{const kk=x.split(".")[1];return kk==="x0"?"":(DOC[i]&&DOC[i].it[kk-1])||""};
+  let h=`<p class="q">¿Qué falló dentro de «${esc(TEMAS[i].n)}»?</p>`;
+  if(!its.length)h+=`<h3>Nadie marcó problemas en este tema</h3>`;
+  else{const [x0,v0]=its[0];
+    h+=`<h3>Lo más marcado: ${esc(txtDe(x0).charAt(0).toLowerCase()+txtDe(x0).slice(1))} (${v0} de ${S.n})</h3>`;
+    h+=`<p class="hint">${s.n} persona${s.n===1?"":"s"} marcaron este tema, de ${s.deps} dependencia${s.deps===1?"":"s"}${s.vida?` · <b style="color:var(--risk)">${s.vida} con mayor exposición al riesgo</b>`:""}. Toque una opción para leer el texto completo del cuestionario.</p>`;
+    h+=its.map(([x,v],k)=>{const o=origDe(x);return `<details class="pb ${k===0?"hot":""}"><summary><div>${esc(txtDe(x))}${o?`<span class="ver">· ver texto</span>`:""}<div class="tr"><i style="width:${S.n?100*v/S.n:0}%"></i></div></div><b>${v} <small>de ${S.n}</small></b></summary>${o?`<div class="orig">${esc(o)}</div>`:""}</details>`}).join("")}
+  $("detail").innerHTML=h;
+  /* bloque 3: consecuencias que reportaron quienes marcaron este tema */
+  const Lt=L.filter(r=>(r.items||[]).some(x=>isProb(x)&&temaDe(x)===i+1));
+  const cc={};Lt.forEach(r=>{const k=r.cons||"Sin dato";cc[k]=(cc[k]||0)+1});
+  const pal=CONS.concat([{n:"Sin dato",c:"#e4dfd5"}]).filter(c=>cc[c.n]);
+  const ct=Lt.length;
+  let c=`<p class="q">¿Qué consecuencia tuvo?</p>`;
+  if(!ct)c+=`<h3>Todavía no hay datos</h3>`;
+  else{const top=pal.filter(x=>x.n!=="Sin dato").sort((a,b)=>cc[b.n]-cc[a.n])[0];
+    c+=top?`<h3>La más frecuente: ${esc(top.n.toLowerCase())} (${cc[top.n]} de ${ct})</h3>`:`<h3>Sin consecuencia indicada</h3>`;
+    c+=`<p class="hint">Consecuencia que indicaron las ${ct} persona${ct===1?"":"s"} que marcaron «${esc(TEMAS[i].n)}». Cada persona indica una sola.</p>`;
+    c+=pal.slice().sort((a,b)=>(a.n==="Sin dato")-(b.n==="Sin dato")||cc[b.n]-cc[a.n]).map(x=>`<div class="pb ${top&&x.n===top.n?"hot":""}"><div>${esc(x.n)}<div class="tr"><i style="width:${100*cc[x.n]/ct}%"></i></div></div><b>${cc[x.n]} <small style="font-weight:400;color:var(--mut)">de ${ct}</small></b></div>`).join("")}
+  $("consB").innerHTML=c;
 };
 $("s5").addEventListener("click",e=>{const d=e.target.closest("[data-d]"),t=e.target.closest(".t");
   if(d){st.rdep=d.dataset.d;st.sel=null;drawLive()}else if(t){st.sel=+t.dataset.i;drawLive()}});
