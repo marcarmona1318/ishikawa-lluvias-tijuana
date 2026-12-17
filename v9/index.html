@@ -303,6 +303,87 @@ input[type=range]{flex:1;min-width:160px;accent-color:var(--rojo);padding:0;bord
 #s5 details.pb .ver{font-size:11.5px;color:var(--mut);margin-left:4px}
 #s5 details.pb[open] .ver{display:none}
 </style>
+<style>
+/* ---------- Pantalla 7: carga de trabajo ---------- */
+#s6 .cbig{display:grid;gap:12px;margin-bottom:14px}@media(min-width:760px){#s6 .cbig{grid-template-columns:repeat(4,1fr)}}
+#s6 .cbig .card{margin:0;padding:14px 16px}
+#s6 .cbig .num{font-size:clamp(34px,6vw,48px)}
+#s6 .cbig p{margin:6px 0 0;font-size:14px}#s6 .cbig p small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
+.cctl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.cleg{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);margin:6px 0 8px}
+.cleg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.cmap{position:relative}#mapC{height:min(64vh,540px);border-radius:14px;border:1px solid var(--line);background:#ece6dd}
+.sem-g{--s:#b9b2a8}.sem-v{--s:#2f7d4f}.sem-a{--s:#e0a100}.sem-r{--s:#c8102e}
+.cgrid{overflow-x:auto;padding-bottom:6px}
+.cgrid table{border-collapse:collapse;font-size:11.5px;min-width:640px;width:100%}
+.cgrid th{font-weight:600;color:var(--mut);padding:0;white-space:nowrap}
+.cgrid th.e{text-align:left;padding:0 10px 0 0;cursor:pointer;color:var(--ink);font-size:12.5px;position:sticky;left:0;background:#fff;z-index:2}
+.cgrid tr.bars th.e{cursor:default;font-size:11.5px;color:var(--mut);font-weight:600;vertical-align:bottom;padding-bottom:4px;white-space:normal;line-height:1.2}
+.cgrid th.hb{vertical-align:bottom;height:56px;cursor:pointer;min-width:27px}
+.cgrid th.hb i{display:block;width:15px;margin:0 auto;background:#d9a09a;border-radius:4px 4px 0 0;transition:.2s}
+.cgrid th.hb.on i,.cgrid th.hb:hover i{background:var(--rojo)}
+.cgrid th.h{font-size:10.5px;cursor:pointer;padding:3px 0;border-bottom:1px solid var(--line)}.cgrid th.h.on{color:var(--rojo);font-weight:800}
+.cgrid th.tt{font-size:10.5px;text-align:left;padding:3px 0;border-bottom:1px solid var(--line)}
+.cgrid td.tb,.cgrid th.tt{min-width:110px;width:110px}.cgrid td.tb{padding:0 12px 0 0}.cgrid td.tb .bar{display:block;height:11px;border-radius:6px}
+.cgrid td.bc{text-align:center;height:34px;min-width:27px}
+.cgrid td.bc i{display:inline-grid;place-items:center;border-radius:50%;color:#fff;font:700 11px system-ui;transition:transform .15s;opacity:.92}
+.cgrid td.bc i:hover{transform:scale(1.18);opacity:1}
+.cgrid td.bc b{display:inline-block;width:4px;height:4px;border-radius:50%;background:#e2d8cf}
+.cgrid td.bc.on,.cgrid th.h.on{background:rgba(200,16,46,.08)}
+.cgrid tbody tr:nth-child(even) td,.cgrid tbody tr:nth-child(even) th.e{background:#fbf7f2}
+.cgrid tbody tr:nth-child(even) td.bc.on{background:rgba(200,16,46,.1)}
+.cgrid tr.rowsel th.e{color:var(--rojo);font-weight:800}
+.cpin{position:relative;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:3px solid #fff;box-shadow:0 2px 7px rgba(0,0,0,.38)}
+.cpin.sel{outline:3px solid #2a1a17;outline-offset:1px}
+.cpin.r::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:3px solid rgba(200,16,46,.55);animation:halo 1.6s ease-out infinite}
+@keyframes halo{from{transform:scale(.72);opacity:1}to{transform:scale(1.3);opacity:0}}
+/* ---------- Pantalla 8: acciones (la gotera) ---------- */
+#s7 .aclave{padding:12px 16px;font-size:14px}#s7 .aclave form{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#s7 .aclave input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:12px;min-width:190px}
+#s7 .aclave .ok{color:var(--ok);font-weight:600}#s7 .aclave .err{color:var(--rojo);font-weight:600}
+.ahero{background:linear-gradient(135deg,#c8102e,#9b0c24);color:#fff;border-radius:18px;padding:14px 20px;margin-bottom:14px}
+.ahero small{color:#ffd9de;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.ahero h3{font-family:Georgia,serif;font-size:clamp(20px,3.2vw,26px);margin:3px 0 0;line-height:1.15}
+.aesc{display:grid;gap:14px;margin-bottom:14px}@media(min-width:820px){.aesc{grid-template-columns:1.1fr 1fr}}
+.acasa{background:#fff;border:1px solid var(--line);border-top:3px solid var(--rojo);border-radius:18px;padding:10px 12px 14px;align-self:start}
+.acasa svg{width:100%;height:auto;display:block}
+#aFrase{margin:6px 6px 0;font-weight:600;text-align:center;min-height:44px}
+.apasos{display:grid;gap:10px;align-content:start}
+.apaso{display:grid;grid-template-columns:42px 1fr auto;gap:12px;align-items:center;text-align:left;width:100%;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:12px 14px}
+.apaso[aria-pressed=true]{border-color:var(--rojo);box-shadow:0 0 0 3px #f3c9c5}
+.anum{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:700 20px Georgia,serif;color:#fff;background:#9a8f8a;transition:.3s}
+.as1 .anum{background:#b8730a}.as2 .anum{background:var(--ok)}
+.apaso small{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--rojo)}
+.apaso b{display:block;font-family:Georgia,serif;font-size:19px}.apaso .d{font-size:13px;color:var(--mut)}
+.aprog{font-size:12.5px;font-weight:600;color:var(--mut);text-align:right;white-space:nowrap}.as2 .aprog{color:var(--ok)}.as0 .aprog{color:var(--rojo)}
+.alista{margin:6px 4px 4px;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:14px}
+.aacc{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;background:var(--bg)}
+.am{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px;font-size:12.5px;color:var(--mut)}
+.aest{border:0;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;color:#fff}.aest[disabled]{cursor:default}
+.ae0{background:#9a8f8a}.ae1{background:#b8730a}.ae2{background:var(--ok)}
+.avacia{margin:0 0 10px;color:var(--mut);font-size:14px}
+.aadd{width:100%;border:1.5px dashed #bdb0a8;background:transparent;border-radius:999px;padding:9px;font-weight:600}
+.aform{display:grid;gap:8px}.aform input,.aform select{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:12px;width:100%;background:#fff}
+.gota{animation:cae 1.3s ease-in infinite}.g2{animation-delay:.45s}.g3{animation-delay:.9s}
+@keyframes cae{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(112px);opacity:.9}}
+.lluv line{animation:llu .8s linear infinite}.lluv line:nth-child(2n){animation-delay:.3s}.lluv line:nth-child(3n){animation-delay:.55s}
+@keyframes llu{0%{transform:translateY(-8px);opacity:0}30%{opacity:.8}100%{transform:translateY(34px);opacity:0}}
+.charco{transform-origin:200px 266px;animation:crece 3s ease-in-out infinite alternate}
+@keyframes crece{from{transform:scaleX(.55)}to{transform:scaleX(1)}}
+.nivel{animation:sube 2.4s ease-out both}@keyframes sube{from{transform:scaleY(.15)}to{transform:scaleY(1)}}
+.pulso{animation:pulso 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes pulso{50%{transform:scale(1.18)}}
+.pop{animation:pop .6s cubic-bezier(.3,1.6,.5,1) both;transform-box:fill-box;transform-origin:center}@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.brilla{animation:brilla 2.2s ease-in-out infinite}@keyframes brilla{50%{opacity:.45}}
+.ains{cursor:pointer}
+@media(prefers-reduced-motion:reduce){#s7 *,#s6 *{animation:none!important}}
+
+.cley{position:absolute;top:10px;right:10px;z-index:900;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:12px;padding:8px 11px;font-size:12px;display:grid;gap:4px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.cley b{font-size:12px;margin-bottom:2px}
+
+.rolsel{font:inherit;font-size:17px;padding:13px 14px;width:100%;max-width:420px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink)}
+.rolsel:focus{outline:3px solid #f3c9c5;border-color:var(--rojo)}
+
+</style>
 </head>
 <body>
 <header class="top"><b>Tijuana · Lluvias del 1 de diciembre</b><div class="dots" id="dots" aria-label="Pantallas"></div><span id="cnt"></span></header>
@@ -321,6 +402,21 @@ input[type=range]{flex:1;min-width:160px;accent-color:var(--rojo);padding:0;bord
   <div class="big" id="big"></div>
   <p class="src">Fuente: servicios de bomberos de Tijuana, turno PRIMERO (tablero de servicios). Cifras agrupadas, sin domicilios. En «lluvias» se suman 3 servicios de otra categoría cuyo reporte menciona inundación o derrumbe.</p>
 </section>
+
+<section class="sl" id="s6">
+  <p class="kick">Carga de trabajo · Bomberos, primer turno</p>
+  <h2>¿Hubo estaciones saturadas mientras otras casi no trabajaron?</h2>
+  <p class="lead" id="cLead"></p>
+  <div class="card">
+    <div class="cctl"><div class="seg" id="cSeg" role="group" aria-label="Periodo"><button data-m="dia" aria-pressed="true">Todo el día</button><button data-m="hora" aria-pressed="false">Una hora</button></div>
+      <input type="range" id="cTl" aria-label="Hora" style="flex:1;min-width:140px"><span id="cLab" class="hint"></span></div>
+    <div class="cmap"><div id="mapC" role="region" aria-label="Mapa de carga de trabajo por estación"></div><div class="cley" id="cLey"></div></div>
+    <p class="hint" id="cMapNota"></p>
+  </div>
+  <div class="card"><h3>Cómo se repartió el trabajo, hora por hora</h3><p class="hint">Cada burbuja es una estación en una hora: más grande y más roja, más servicios a la vez. La barra de la izquierda es el total del día. Toque una hora para verla en el mapa.</p><div class="cgrid" id="cGrid"></div></div>
+  <p class="src">Fuente: servicios de bomberos de Tijuana, turno PRIMERO, 1 y 2 de diciembre. La carga cuenta servicios atendidos por estación, no el tiempo que duró cada uno. No incluye la Estación 14 (salvavidas). Estaciones con la misma ubicación en el tablero se separan ligeramente en el mapa.</p>
+</section>
+
 
 <section class="sl" id="s1">
   <p class="kick">Cómo avanzó el día</p>
@@ -358,11 +454,11 @@ input[type=range]{flex:1;min-width:160px;accent-color:var(--rojo);padding:0;bord
 <section class="sl" id="s2">
   <p class="kick">Su respuesta · 1 de 3 · anónima</p>
   <h2>¿Quién es usted?</h2>
-  <p class="lead">Así sabremos desde dónde se ve cada problema. No pedimos nombre ni correo.</p>
-  <div class="tiles" id="dep"></div>
-  <div id="otraBox" hidden><select id="otraSel" aria-label="Otra dependencia"></select><input type="text" id="otra" maxlength="80" placeholder="¿Cuál dependencia?" hidden></div>
-  <h3 style="margin-top:8px">¿Cuál es su nivel?</h3>
-  <div class="rows" id="niv"></div>
+  <p class="lead">Esta consulta es solo para personal de Bomberos. Así sabremos desde qué puesto se ve cada problema. No pedimos nombre ni correo.</p>
+  <h3 style="margin-top:8px">¿Cuál es su puesto o clave?</h3>
+  <select id="rol" class="rolsel" aria-label="Puesto o clave"></select>
+  <h3 style="margin-top:18px">¿En qué turno estuvo?</h3>
+  <select id="turno" class="rolsel" aria-label="Turno"><option value="">Elija una opción…</option><option value="1">Turno 1 · Primero</option><option value="2">Turno 2 · Segundo</option><option value="3">Turno 3 · Tercero</option></select>
   <div class="card qr"><div id="qr">QR</div><div><div class="num" id="cnt2">0</div><p style="margin:6px 0 0">respuestas hasta ahora. Escanee el código para responder desde su celular.</p></div></div>
 </section>
 
@@ -394,6 +490,17 @@ input[type=range]{flex:1;min-width:160px;accent-color:var(--rojo);padding:0;bord
     <div class="card" id="consB"></div>
   </div>
 </section>
+<section class="sl" id="s7">
+  <p class="kick">Acciones · 8 de 8</p>
+  <h2>¿Qué haremos con lo que falló?</h2>
+  <p class="lead">Piense en una gotera: primero se pone un balde, luego se tapa el agujero y al final se refuerza el techo. Con cada falla hacemos lo mismo.</p>
+  <div class="card aclave" id="aClave"></div>
+  <div class="chips" id="aCausas"></div>
+  <div class="ahero" id="aHero"></div>
+  <div class="aesc"><div class="acasa"><svg id="aSvg" viewBox="0 0 400 300" role="img" aria-label="Casa con una gotera"></svg><div id="aFrase"></div></div><div class="apasos" id="aPasos"></div></div>
+  <p class="src" id="aNota"></p>
+</section>
+
 </main>
 
 <footer class="nav"><div><button class="btn o" id="prev">Anterior</button><span id="mid"></span><button class="btn" id="next">Siguiente</button></div></footer>
@@ -441,6 +548,8 @@ const TEMAS=[
 const XL=["Otro problema","No observé problemas","No tengo información","No aplica a mi función"];
 const DEPS=[{v:"BOM",n:"Bomberos",s:"BOM"},{v:"CRM",n:"Cruz Roja",s:"CRM"},{v:"PC",n:"Protección Civil",s:"PC"},{v:"C5",n:"C5",s:"C5"},{v:"OTRA",n:"Otra dependencia",s:"Otra"}];
 const OTRAS=["Obras Públicas","CFE","CESPT","Policía Municipal","Tránsito","Perito","DIF","Otra (escribir cuál)"];
+const ROLES=[{v:"MAQ",n:"Maquinista",g:"Puesto"},{v:"PIT",n:"Pitonero",g:"Puesto"},{v:"015",n:"015",g:"Clave"},{v:"05",n:"05",g:"Clave"},{v:"04",n:"04",g:"Clave"},{v:"06",n:"06",g:"Clave"},{v:"03",n:"03",g:"Clave"},{v:"02",n:"02",g:"Clave"},{v:"01",n:"01",g:"Clave"},{v:"055",n:"055",g:"Clave"},{v:"016",n:"016",g:"Clave"},{v:"080",n:"080",g:"Clave"},{v:"090",n:"090",g:"Clave"}];
+const ROLEN=Object.fromEntries(ROLES.map(r=>[r.v,r.n]));
 const DEPNAME={BOM:"Bomberos",CRM:"Cruz Roja",PC:"Protección Civil",C5:"C5",OTRA:"Otra dependencia",CMOE:"Mesa del CMOE"};
 const NIVS=[{v:"OP",n:"Operativo",d:"Atiendo en campo"},{v:"MM",n:"Mando medio o supervisor",d:"Coordino un equipo o turno"},{v:"DIR",n:"Directivo de dependencia",d:"Dirijo la dependencia"},{v:"CMPC",n:"Consejo Municipal de Protección Civil",d:"Funcionario de alto nivel"}];
 const CONS=[{n:"Demora",c:"#f3c6c2"},{n:"Pérdida de acceso",c:"#e58a84"},{n:"Duplicación de esfuerzos",c:"#d8cdc2"},{n:"Mayor exposición al riesgo",c:"#9b0c24"},{n:"Intervención pendiente",c:"#a89c91"},{n:"Otra",c:"#e4dfd5"}];
@@ -464,34 +573,36 @@ if(!GAS){let z=7;const rnd=()=>(z=(z*16807)%2147483647)/2147483647;
   for(let i=0;i<34;i++){const dep=DEPS[Math.floor(rnd()*4)].v,items=[];
     TEMAS.forEach((t,ti)=>{if(rnd()<peso[ti])t.sh.forEach((_,k)=>{if(rnd()<.28)items.push((ti+1)+"."+(k+1))})});
     const cons=rnd()<.2?RIESGO:CONS[Math.floor(rnd()*3)].n;
-    REMOTE.push({folio:"s"+i,dep,niv:NIVS[Math.floor(rnd()*4)].v,items,cons,vida:cons===RIESGO})}}
+    REMOTE.push({folio:"s"+i,dep:"BOM",rol:ROLES[Math.floor(rnd()*ROLES.length)].v,turno:String(1+Math.floor(rnd()*3)),niv:NIVS[Math.floor(rnd()*4)].v,items,cons,vida:cons===RIESGO})}}
 
 /* ---------- Pantallas ---------- */
-const TITLES=["El problema","Dónde y cuándo","Quién es usted","Dónde falló","Qué provocó","Resultados"];
+const TITLES=["El problema","Carga de trabajo","Dónde y cuándo","Quién es usted","Dónde falló","Qué provocó","Resultados","Acciones"];
 let cur=0,maxSeen=0;
-const gate=i=>i===2?!!(st.dep&&st.niv):i===3?(st.items.size>0||$("noProb").checked):true;
-const hintFor=i=>i===2?"Elija su dependencia y su nivel":i===3?"Marque un problema o «No observé problemas»":"";
-const canGo=i=>{if(i===5)return true;for(let j=0;j<i;j++)if(!gate(j))return false;return true};
+const gate=i=>i===3?!!(st.dep&&st.niv):i===4?(st.items.size>0||$("noProb").checked):true;
+const hintFor=i=>i===3?"Elija su puesto o clave y su turno":i===4?"Marque un problema o «No observé problemas»":"";
+const canGo=i=>{if(i>=6)return true;for(let j=0;j<i;j++)if(!gate(j))return false;return true};
 const nav=()=>{
   $("dots").innerHTML=TITLES.map((t,i)=>`<button class="${i===cur?"on":i<cur?"done":""}" data-i="${i}" aria-label="${esc(t)}" aria-current="${i===cur}"></button>`).join("");
   const ok=gate(cur);
   $("prev").disabled=cur===0;
-  $("next").style.visibility=(cur===4||cur===5)?"hidden":"visible";
+  $("next").style.visibility=(cur===5||cur===7)?"hidden":"visible";
   $("next").disabled=!ok;
-  $("mid").textContent=ok?`${cur+1} de 6 · ${TITLES[cur]}`:hintFor(cur);
+  $("mid").textContent=ok?`${cur+1} de 8 · ${TITLES[cur]}`:hintFor(cur);
   $("mid").className=ok?"":"warn";
 };
 const go=i=>{
-  if(i<0||i>5||!canGo(i))return;
+  if(i<0||i>7||!canGo(i))return;
   closeSheet();cur=i;maxSeen=Math.max(maxSeen,i);
   document.querySelectorAll(".sl").forEach((s,k)=>s.classList.toggle("on",k===i));
   scrollTo(0,0);hideTip();nav();
   if(i===0)countUp();
   stopPlay();
-  if(i===1)enterTime();
-  if(i===3)drawFish();
-  if(i===4)drawS4();
-  if(i===5)drawLive();
+  if(i===1)drawCarga();
+  if(i===2)enterTime();
+  if(i===4)drawFish();
+  if(i===5)drawS4();
+  if(i===6)drawLive();
+  if(i===7)drawAcc();
 };
 $("prev").onclick=()=>go(cur-1);
 $("next").onclick=()=>go(cur+1);
@@ -794,13 +905,11 @@ $("tl").oninput=e=>{stopPlay();TL.cur=+e.target.value;renderTime()};
 $("chart").addEventListener("click",e=>{const h=e.target.closest("[data-t]");if(h){stopPlay();TL.cur=+h.dataset.t;renderTime()}});
 
 /* ---------- 3. Quién es ---------- */
-$("dep").innerHTML=DEPS.map(d=>`<button class="tile" data-v="${d.v}" aria-pressed="false"><b>${d.s}</b><span>${d.n}</span></button>`).join("");
-$("niv").innerHTML=NIVS.map(n=>`<button class="row" data-v="${n.v}" aria-pressed="false"><b>${n.n}</b><span>${n.d}</span></button>`).join("");
-$("otraSel").innerHTML=OTRAS.map(m=>`<option>${m}</option>`).join("");
-$("otraSel").addEventListener("change",()=>{$("otra").hidden=$("otraSel").selectedIndex!==OTRAS.length-1});
-const pick=(id,key)=>$(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st[key]=b.dataset.v;$(id).querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));
-  $("otraBox").hidden=st.dep!=="OTRA";nav()});
-pick("dep","dep");pick("niv","niv");
+st.dep="BOM";
+$("rol").innerHTML='<option value="">Elija una opción…</option>'+["Puesto","Clave"].map(g=>`<optgroup label="${g}">`+ROLES.filter(r=>r.g===g).map(r=>`<option value="${r.v}">${r.n}</option>`).join("")+"</optgroup>").join("");
+const _ok=()=>{st.niv=st.rol&&st.turno?"OP":"";nav()};
+$("rol").addEventListener("change",e=>{st.rol=e.target.value;_ok()});
+$("turno").addEventListener("change",e=>{st.turno=e.target.value;_ok()});
 const showQR=url=>{if(!url||!window.QRCode)return;$("qr").textContent="";new QRCode($("qr"),{text:url,width:150,height:150})};
 
 /* ---------- 4. El pescado (formulario y resultado) ---------- */
@@ -857,7 +966,7 @@ const openSheet=i=>{
   h+=`<button class="btn" id="shOk">Listo</button>`;
   $("pan").innerHTML=h;$("sheet").classList.add("on");document.body.style.overflow="hidden";
 };
-const closeSheet=()=>{if(!$("sheet").classList.contains("on"))return;$("sheet").classList.remove("on");document.body.style.overflow="";openI=-1;if(cur===3){drawFish();nav()}};
+const closeSheet=()=>{if(!$("sheet").classList.contains("on"))return;$("sheet").classList.remove("on");document.body.style.overflow="";openI=-1;if(cur===4){drawFish();nav()}};
 $("sheet").addEventListener("click",e=>{
   if(e.target===$("sheet")||e.target.id==="shOk")return closeSheet();
   
@@ -896,10 +1005,10 @@ $("send").addEventListener("click",()=>{
   const items=[...st.items],con=items.some(isProb);
   const v=id=>($(id)?$(id).value:"");
   const sel=document.querySelector("input[name=caso]:checked");
-  const r={folio,dep:st.dep,mesa:"",otraDep:st.dep==="OTRA"?($("otraSel").selectedIndex===OTRAS.length-1?$("otra").value:$("otraSel").value):"",niv:st.niv,items,sinProblemas:$("noProb").checked,otros:st.otros,
+  const r={folio,dep:"BOM",mesa:st.rol+"|"+st.turno,rol:st.rol,turno:st.turno,otraDep:"",niv:"OP",items,sinProblemas:$("noProb").checked,otros:st.otros,
     caso:con&&sel?sel.value:"",donde:con?v("evDonde"):"",cuando:con?v("evCuando"):"",esperado:con?v("evEsp"):"",cons:(con&&st.cons)||"Sin dato",registro:con?v("evReg"):""};
   r.vida=r.cons===RIESGO;
-  const done=()=>{MINE.push(r);st.last=folio;$("sendMsg").textContent="";$("send").disabled=false;st.sel=null;go(5)};
+  const done=()=>{MINE.push(r);st.last=folio;$("sendMsg").textContent="";$("send").disabled=false;st.sel=null;go(6)};
   $("send").disabled=true;
   if(!GAS){done();return}
   $("sendMsg").textContent="Guardando…";
@@ -910,7 +1019,7 @@ $("send").addEventListener("click",()=>{
 const lista=()=>{const m=new Map();REMOTE.forEach(r=>m.set(r.folio,r));MINE.forEach(r=>m.set(r.folio,r));return [...m.values()]};
 const calc=L=>{
   const n=L.length,t=TEMAS.map(()=>({n:0,pct:0,vida:0,deps:new Set(),it:{}}));
-  L.forEach(r=>{const seen=new Set();(r.items||[]).forEach(x=>{if(!isProb(x))return;const i=temaDe(x)-1;if(!t[i])return;t[i].it[x]=(t[i].it[x]||0)+1;if(!seen.has(i)){seen.add(i);t[i].n++;t[i].deps.add(r.dep);if(r.vida)t[i].vida++}})});
+  L.forEach(r=>{const seen=new Set();(r.items||[]).forEach(x=>{if(!isProb(x))return;const i=temaDe(x)-1;if(!t[i])return;t[i].it[x]=(t[i].it[x]||0)+1;if(!seen.has(i)){seen.add(i);t[i].n++;t[i].deps.add(r.rol||r.dep);if(r.vida)t[i].vida++}})});
   t.forEach(s=>{s.pct=n?Math.round(100*s.n/n):0;s.deps=s.deps.size});
   const rank=t.map((s,i)=>i).filter(i=>t[i].n>0).sort((a,b)=>prioridad(t[b])-prioridad(t[a])||t[b].n-t[a].n);
   const cons={};L.forEach(r=>{const k=r.cons||"Sin dato";cons[k]=(cons[k]||0)+1});
@@ -919,15 +1028,15 @@ const calc=L=>{
 const drawLive=()=>{
   const all=lista();
   $("cnt").textContent=all.length+" respuestas";$("cnt2").textContent=all.length;
-  const dcnt={};all.forEach(r=>dcnt[r.dep]=(dcnt[r.dep]||0)+1);
-  $("rdep").innerHTML=`<button class="chip" data-d="ALL" aria-pressed="${st.rdep==="ALL"}">Todos <b>${all.length}</b></button>`+Object.keys(dcnt).sort((a,b)=>dcnt[b]-dcnt[a]).map(v=>`<button class="chip" data-d="${v}" aria-pressed="${st.rdep===v}">${DEPNAME[v]||v} <b>${dcnt[v]}</b></button>`).join("");
-  const L=st.rdep==="ALL"?all:all.filter(r=>r.dep===st.rdep),S=calc(L);
+  const dcnt={};all.forEach(r=>{const _k=r.rol||r.dep;dcnt[_k]=(dcnt[_k]||0)+1});
+  $("rdep").innerHTML=`<button class="chip" data-d="ALL" aria-pressed="${st.rdep==="ALL"}">Todos <b>${all.length}</b></button>`+Object.keys(dcnt).sort((a,b)=>dcnt[b]-dcnt[a]).map(v=>`<button class="chip" data-d="${v}" aria-pressed="${st.rdep===v}">${ROLEN[v]||DEPNAME[v]||v} <b>${dcnt[v]}</b></button>`).join("");
+  const L=st.rdep==="ALL"?all:all.filter(r=>(r.rol||r.dep)===st.rdep),S=calc(L);
   if(!S.n){$("rt").textContent="Aún no hay respuestas";$("rs").textContent="Sea la primera persona en responder.";}
   else if(!S.rank.length){$("rt").textContent="Nadie señaló problemas";$("rs").textContent=`${S.n} respuesta${S.n>1?"s":""}`}
   else{const a=S.rank[0],b=S.rank[1];
-    const _nd=new Set(L.map(r=>r.dep)).size;
+    const _nd=new Set(L.map(r=>r.rol||r.dep)).size;
     $("rt").innerHTML=`${S.t[a].n} de ${S.n} persona${S.n>1?"s":""} señala${S.t[a].n>1?"n":""} «${esc(TEMAS[a].n)}»`;
-    $("rs").textContent=`${S.t[a].pct}% de las respuestas${b!=null?` · le sigue «${TEMAS[b].n}» con ${S.t[b].n}`:""} · ${S.n} respuesta${S.n>1?"s":""} de ${_nd} dependencia${_nd>1?"s":""} · se actualiza solo`}
+    $("rs").textContent=`${S.t[a].pct}% de las respuestas${b!=null?` · le sigue «${TEMAS[b].n}» con ${S.t[b].n}`:""} · ${S.n} respuesta${S.n>1?"s":""} de ${_nd} puesto${_nd>1?"s":""} o clave${_nd>1?"s":""} · se actualiza solo`}
   $("you").innerHTML=st.last?`<div class="you-note"><b>Su respuesta ya está incluida.</b> Sus temas llevan un punto naranja.</div>`:"";
   if(st.sel==null&&S.rank.length)st.sel=S.rank[0];
   /* qué temas subieron desde la última vez (sin destellos al cambiar de dependencia) */
@@ -936,7 +1045,7 @@ const drawLive=()=>{
   if(VIVO.dep===st.rdep&&VIVO.prev){_ns.forEach((v,k)=>{if(v>VIVO.prev[k]){VIVO.hasta[k]=Date.now()+2500;_nueva=true}});if(S.n>VIVO.prevN)_nueva=true}
   VIVO.dep=st.rdep;VIVO.prev=_ns;VIVO.prevN=S.n;
   $("fishL").innerHTML=fishHTML(true,S);
-  if(_nueva){$("fishL").querySelector(".head").classList.add("nueva");clearTimeout(VIVO.tm);VIVO.tm=setTimeout(()=>{if(cur===5&&!$("sheet").classList.contains("on"))drawLive()},2600)}
+  if(_nueva){$("fishL").querySelector(".head").classList.add("nueva");clearTimeout(VIVO.tm);VIVO.tm=setTimeout(()=>{if(cur===6&&!$("sheet").classList.contains("on"))drawLive()},2600)}
   /* bloque 2: qué falló dentro del tema elegido */
   const i=st.sel,s=i!=null?S.t[i]:null;
   if(!s){$("detail").innerHTML=`<p class="q">¿Qué falló?</p><p class="hint" style="margin:0">Toque un tema del pescado para ver qué problema concreto se marcó.</p>`;$("consB").innerHTML=`<p class="q">¿Qué consecuencia tuvo?</p><p class="hint" style="margin:0">Primero elija un tema.</p>`;return}
@@ -947,7 +1056,7 @@ const drawLive=()=>{
   if(!its.length)h+=`<h3>Nadie marcó problemas en este tema</h3>`;
   else{const [x0,v0]=its[0];
     h+=`<h3>Lo más marcado: ${esc(txtDe(x0).charAt(0).toLowerCase()+txtDe(x0).slice(1))} (${v0} de ${S.n})</h3>`;
-    h+=`<p class="hint">${s.n} persona${s.n===1?"":"s"} marcaron este tema, de ${s.deps} dependencia${s.deps===1?"":"s"}${s.vida?` · <b style="color:var(--risk)">${s.vida} con mayor exposición al riesgo</b>`:""}. Toque una opción para leer el texto completo del cuestionario.</p>`;
+    h+=`<p class="hint">${s.n} persona${s.n===1?"":"s"} marcaron este tema, de ${s.deps} puesto${s.deps===1?"":"s"} o clave${s.deps===1?"":"s"}${s.vida?` · <b style="color:var(--risk)">${s.vida} con mayor exposición al riesgo</b>`:""}. Toque una opción para leer el texto completo del cuestionario.</p>`;
     h+=its.map(([x,v],k)=>{const o=origDe(x);return `<details class="pb ${k===0?"hot":""}"><summary><div>${esc(txtDe(x))}${o?`<span class="ver">· ver texto</span>`:""}<div class="tr"><i style="width:${S.n?100*v/S.n:0}%"></i></div></div><b>${v} <small>de ${S.n}</small></b></summary>${o?`<div class="orig">${esc(o)}</div>`:""}</details>`}).join("")}
   $("detail").innerHTML=h;
   /* bloque 3: consecuencias que reportaron quienes marcaron este tema */
@@ -977,9 +1086,168 @@ document.addEventListener("pointerdown",e=>{if(e.pointerType==="touch"){const t=
 
 /* ---------- Lectura en vivo ---------- */
 let firma="";
-const cargar=()=>google.script.run.withSuccessHandler(d=>{if(!Array.isArray(d))return;const f=JSON.stringify(d);if(f===firma)return;firma=f;REMOTE=d;$("cnt").textContent=lista().length+" respuestas";$("cnt2").textContent=lista().length;if(cur===5&&!$("sheet").classList.contains("on"))drawLive()}).leer();
+const cargar=()=>google.script.run.withSuccessHandler(d=>{if(!Array.isArray(d))return;const f=JSON.stringify(d);if(f===firma)return;firma=f;REMOTE=d;$("cnt").textContent=lista().length+" respuestas";$("cnt2").textContent=lista().length;if(cur===6&&!$("sheet").classList.contains("on"))drawLive()}).leer();
 if(GAS){google.script.run.withSuccessHandler(showQR).urlApp();cargar();setInterval(cargar,20000)}
 else{$("qr").textContent="Aquí irá el QR";$("cnt").textContent=lista().length+" respuestas";$("cnt2").textContent=lista().length}
+/* ---------- Carga de trabajo por estación (pantalla 2) ---------- */
+const CG={m:"dia",h:null,mapa:null,capa:null,sel:-1,ev:false,fit:false};
+const CSEM={g:"#b9b2a8",v:"#2f7d4f",a:"#e0a100",r:"#c8102e"};
+const CEXC=["ESTACION 14"]; /* estación de salvavidas: no entra en este análisis */
+const nomE=n=>n==="CENTRAL"?"Central":n.replace("ESTACION ","Estación ");
+const hhT=t=>String(t%24).padStart(2,"0")+":00"+(t>=24?" (2 dic)":"");
+const semDia=n=>n===0?"g":n>=11?"r":n>=8?"a":"v";   /* verde: hasta 7 · ámbar: 8 a 10 · rojo: 11 o más */
+const semHora=n=>n>=3?"r":n===2?"a":n===1?"v":"g";
+const semIcono=(c,sel)=>`<span class="cpin ${c}${sel?" sel":""}" style="background:${CSEM[c]}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span>`;
+const drawCarga=()=>{
+  const ids=EST.map((_,i)=>i).filter(i=>!CEXC.includes(EST[i][0])),N=ids.length;
+  const tmin=Math.min(...ROWS.map(r=>r[0])),tmax=Math.max(...ROWS.map(r=>r[0]));
+  const M=EST.map(()=>Array(tmax-tmin+1).fill(0));
+  ROWS.forEach(r=>{if(M[r[6]])M[r[6]][r[0]-tmin]++});
+  const tot=M.map(a=>a.reduce((x,y)=>x+y,0));
+  const orden=ids.slice().sort((a,b)=>tot[b]-tot[a]);
+  const con=orden.filter(i=>tot[i]>0),sin=orden.filter(i=>tot[i]===0);
+  const picoT=(()=>{let m=-1,t0=tmin;for(let t=tmin;t<=tmax;t++){const n=ids.reduce((a,i)=>a+M[i][t-tmin],0);if(n>m){m=n;t0=t}}return t0})();
+  if(CG.h===null)CG.h=picoT;
+  $("cLead").textContent=`Cada estación se pinta de verde, ámbar o rojo según el trabajo que tuvo en el primer turno. Así se ve dónde hubo estaciones saturadas mientras otras tenían poco o nada. No incluye la Estación 14, que es de salvavidas.`;
+  const sl=$("cTl");sl.min=tmin;sl.max=tmax;sl.value=CG.h;
+  document.querySelectorAll("#cSeg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===CG.m)));
+  sl.style.opacity=CG.m==="hora"?1:.45;
+  const dia=CG.m==="dia",h=CG.h;
+  const semE=i=>dia?semDia(tot[i]):semHora(M[i][h-tmin]);
+  const activas=ids.filter(i=>M[i][h-tmin]>0).length;
+  $("cLab").textContent=dia?"Todo el día":`${hhT(h)} · ${activas} estaciones con servicios, ${N-activas} sin ninguno`;
+  const fila=(c,t)=>`<div style="display:flex;align-items:center;gap:7px"><i style="width:12px;height:12px;border-radius:50%;background:${CSEM[c]};flex:none"></i><span>${t}</span></div>`;
+  $("cLey").innerHTML=`<b>Servicios atendidos</b>`+(dia
+    ?fila("r","11 o más")+fila("a","8 a 10")+fila("v","hasta 7")+fila("g","sin servicios")
+    :fila("r","3 o más en la hora")+fila("a","2 en la hora")+fila("v","1 en la hora")+fila("g","ninguno"));
+  /* mapa */
+  if(typeof L==="undefined")$("mapC").innerHTML='<p class="hint" style="padding:16px">El mapa necesita conexión a internet. La tabla de abajo muestra lo mismo.</p>';
+  else{
+    if(!CG.mapa){CG.mapa=L.map($("mapC"),{scrollWheelZoom:false,minZoom:9});
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",{maxZoom:16,attribution:"Mapa base © Esri, HERE, Garmin, OpenStreetMap"}).addTo(CG.mapa);
+      CG.capa=L.layerGroup().addTo(CG.mapa)}
+    CG.capa.clearLayers();const vistos={},pts=[];
+    ids.forEach(i=>{const e=EST[i],k=e[1]+","+e[2],d=vistos[k]=(vistos[k]===undefined?0:vistos[k]+1),la=e[1]+d*.009,lo=e[2]+d*.009;pts.push([la,lo]);
+      const ic=L.divIcon({className:"",iconSize:[76,64],iconAnchor:[38,24],html:`<div style="display:flex;flex-direction:column;align-items:center;gap:2px">${semIcono(semE(i),CG.sel===i)}<span style="font:700 11px system-ui;background:rgba(255,255,255,.92);padding:0 5px;border-radius:5px;white-space:nowrap;color:#2a1a17">${esc(nomE(e[0]))}</span></div>`});
+      L.marker([la,lo],{icon:ic,title:nomE(e[0])}).on("click",()=>{CG.sel=i;drawCarga()}).addTo(CG.capa)});
+    setTimeout(()=>{CG.mapa.invalidateSize();if(!CG.fit){CG.fit=true;CG.mapa.fitBounds(pts,{padding:[40,40],maxZoom:13})}},60);
+  }
+  const palabra={g:"sin servicios",v:"carga baja",a:"carga media",r:"carga alta"};
+  $("cMapNota").textContent=CG.sel>=0?`${nomE(EST[CG.sel][0])}: ${palabra[semE(CG.sel)]}${dia?"":" a las "+hhT(h)}.`:"Cada ícono es una estación. Toque una para destacarla.";
+  /* matriz de burbujas: una fila por estación, una columna por hora */
+  const hrs=[];for(let t=tmin;t<=tmax;t++)hrs.push(t);
+  const totH=hrs.map(t=>ids.reduce((a,i)=>a+M[i][t-tmin],0)),mxH=Math.max(...totH,1),mxT=Math.max(...ids.map(i=>tot[i]),1);
+  const on=t=>!dia&&t===h?" on":"";
+  let g=`<table><thead><tr class="bars"><th class="e" colspan="2">Servicios por hora, todas las estaciones</th>`+hrs.map((t,k)=>`<th class="hb${on(t)}" data-t="${t}"><i style="height:${Math.max(3,Math.round(48*totH[k]/mxH))}px" title="${hhT(t)}: ${totH[k]} servicios"></i></th>`).join("")+`</tr><tr><th></th><th class="tt">Día</th>`+hrs.map(t=>`<th class="h${on(t)}" data-t="${t}" title="${hhT(t)}">${t%24}</th>`).join("")+`</tr></thead><tbody>`;
+  orden.forEach(i=>{const sd=semDia(tot[i]);
+    g+=`<tr class="${CG.sel===i?"rowsel":""}"><th class="e" data-e="${i}">${esc(nomE(EST[i][0]))}</th><td class="tb" title="${esc(nomE(EST[i][0]))}: ${palabra[sd]} en el día"><span class="bar" style="width:${Math.max(4,Math.round(100*tot[i]/mxT))}%;background:${CSEM[sd]}"></span></td>`+
+      hrs.map(t=>{const n=M[i][t-tmin],c=semHora(n);return `<td class="bc${on(t)}" title="${esc(nomE(EST[i][0]))} · ${hhT(t)}: ${n}">${n?`<i style="width:${12+n*6}px;height:${12+n*6}px;background:${CSEM[c]}">${n>1?n:""}</i>`:`<b></b>`}</td>`}).join("")+`</tr>`});
+  g+=`</tbody></table>`;$("cGrid").innerHTML=g;
+  if(!CG.ev){CG.ev=true;
+    $("cSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;CG.m=b.dataset.m;drawCarga()});
+    $("cTl").addEventListener("input",e=>{CG.m="hora";CG.h=+e.target.value;drawCarga()});
+    $("cGrid").addEventListener("click",e=>{const th=e.target.closest("th.h,th.hb"),te=e.target.closest("th.e[data-e]");
+      if(th){CG.m="hora";CG.h=+th.dataset.t;drawCarga()}else if(te){CG.sel=+te.dataset.e;drawCarga();if(CG.mapa){const p=EST[CG.sel];CG.mapa.panTo([p[1],p[2]])}}})}
+};
+
+/* ---------- Acciones (pantalla 8): contención, corrección y prevención (la gotera) ---------- */
+const ACC_API="https://script.google.com/macros/s/AKfycby5HFbYy9szEOLhZI_qeIe4XG5USgb0bfs9H-_9ZcajKSADXVoujXBElxPCMXhjItT3/exec";
+const AC={list:[],causa:null,paso:"cont",clave:"",demo:!ACC_API,form:null,msg:"",tm:null,sembrado:false,cargando:false};
+try{AC.clave=sessionStorage.getItem("clave_mando")||""}catch(e){}
+const APASOS=[
+ {k:"cont",n:1,w:"Ahora",t:"Poner un balde",d:"Contención: frenar el daño de inmediato"},
+ {k:"corr",n:2,w:"Después",t:"Tapar el agujero",d:"Corrección: arreglar lo que falló"},
+ {k:"prev",n:3,w:"Siempre",t:"Reforzar el techo",d:"Prevención: que no vuelva a pasar"}];
+const ADEPS=["Bomberos","Cruz Roja","Protección Civil","C5","CMOE","Otra"],AES=["Pendiente","En proceso","Hecha"];
+const editable=()=>AC.demo||!!AC.clave;
+const accCausas=()=>{
+  const c=calc(lista()),fl=[];
+  c.t.forEach((s,i)=>Object.entries(s.it).forEach(([x,n])=>{if(!/^\d+\.\d+$/.test(x))return;const k=+x.split(".")[1];fl.push({x,n,txt:TEMAS[i].sh[k-1]})}));
+  fl.sort((a,b)=>b.n-a.n);const top=fl.slice(0,5);
+  AC.list.forEach(a=>{if(!top.some(t=>t.x===a.causa)){const f=fl.find(t=>t.x===a.causa);if(f)top.push(f)}});
+  return {top,total:lista().length};
+};
+const accEst=(causa,k)=>{const l=AC.list.filter(a=>a.causa===causa&&a.tipo===k);const h=l.filter(a=>a.estado===2).length,p=l.filter(a=>a.estado===1).length;return{n:l.length,h,s:!l.length||(!h&&!p)?0:h===l.length?2:1,l}};
+const accFrase=(c,r,p)=>r===2&&p===2?'<span style="color:var(--ok)">Listo: techo reparado y reforzado. No debería repetirse.</span>':r===2?"El agujero ya está tapado. Falta reforzar el techo para la próxima lluvia.":c===2?"El balde ya recoge el agua, pero el techo sigue roto.":c===1?"Ya se está poniendo el balde; todavía se moja el piso.":"El agua sigue entrando y se está formando un charco.";
+const accEscena=S=>{
+  const [c,r,p]=S,col=["#9a8f8a","#b8730a","#2f7d4f"];let g="";
+  g+=p===2?`<g class="brilla"><circle cx="340" cy="40" r="20" fill="#f4b400"/><g stroke="#f4b400" stroke-width="3" stroke-linecap="round"><line x1="340" y1="8" x2="340" y2="14"/><line x1="340" y1="66" x2="340" y2="72"/><line x1="308" y1="40" x2="314" y2="40"/><line x1="366" y1="40" x2="372" y2="40"/></g></g>`:
+  `<g fill="#d9d2cb"><ellipse cx="110" cy="38" rx="42" ry="16"/><ellipse cx="140" cy="30" rx="30" ry="16"/><ellipse cx="290" cy="44" rx="46" ry="16"/><ellipse cx="320" cy="34" rx="30" ry="16"/></g><g class="lluv" stroke="#46627f" stroke-width="2.4" stroke-linecap="round">${[70,95,125,150,255,285,315,340].map(x=>`<line x1="${x}" y1="60" x2="${x-4}" y2="72"/>`).join("")}</g>`;
+  g+=`<rect x="90" y="140" width="220" height="130" fill="#fff" stroke="#2a1a17" stroke-width="3"/><rect x="250" y="190" width="40" height="80" fill="#f4ece5" stroke="#2a1a17" stroke-width="2"/><line x1="40" y1="270" x2="360" y2="270" stroke="#2a1a17" stroke-width="3"/><polygon points="70,145 200,70 330,145" fill="#c9b8ad" stroke="#2a1a17" stroke-width="3" stroke-linejoin="round"/>`;
+  if(p===2)g+=`<polyline class="pop" points="62,150 200,64 338,150" fill="none" stroke="#2f7d4f" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><g class="pop" transform="translate(0,-8)"><path d="M200 40l20 8v14c0 12-9 20-20 24-11-4-20-12-20-24V48z" fill="#2f7d4f"/><path d="M191 56l7 7 12-14" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/></g>`;
+  else if(p===1)g+=`<polyline points="62,150 200,64 338,150" fill="none" stroke="#b8730a" stroke-width="4" stroke-dasharray="10 8" stroke-linejoin="round"/>`;
+  if(r===2)g+=`<g class="pop"><rect x="184" y="98" width="32" height="26" rx="3" fill="#a9825e" stroke="#2a1a17" stroke-width="2.5" transform="rotate(-8 200 111)"/><circle cx="190" cy="104" r="2" fill="#2a1a17"/><circle cx="210" cy="118" r="2" fill="#2a1a17"/></g>`;
+  else{g+=`<ellipse cx="200" cy="112" rx="13" ry="9" fill="#2a1a17"/>`;if(r===1)g+=`<rect x="182" y="96" width="36" height="30" rx="3" fill="none" stroke="#b8730a" stroke-width="3" stroke-dasharray="6 5"/>`}
+  if(r!==2)g+=[1,2,3].map(i=>`<path class="gota g${i}" d="M200 122c-4 7-6 10-6 13a6 6 0 0 0 12 0c0-3-2-6-6-13z" fill="#46627f"/>`).join("");
+  if(c===0&&r!==2)g+=`<ellipse class="charco" cx="200" cy="266" rx="70" ry="7" fill="#46627f" opacity=".6"/>`;
+  if(c>=1){const alto=c===2?24:10;g+=`<path d="M178 232h44l-5 34h-34z" fill="#fff" stroke="#2a1a17" stroke-width="3" stroke-linejoin="round"/><rect class="nivel" x="181" y="${264-alto}" width="38" height="${alto}" fill="#46627f" opacity=".75" style="transform-origin:200px 264px"/>`}
+  const ins=(x,y,n,s,k)=>`<g class="ains" data-p="${k}"><circle class="${s===0?"pulso":""}" cx="${x}" cy="${y}" r="15" fill="${col[s]}" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y+6}" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="17" fill="#fff">${s===2?"✓":n}</text></g>`;
+  g+=ins(158,244,1,c,"cont")+ins(236,112,2,r,"corr")+ins(262,82,3,p,"prev");
+  $("aSvg").innerHTML=g;$("aFrase").innerHTML=accFrase(c,r,p);
+};
+const accLista=(P,causa)=>{
+  const l=AC.list.filter(a=>a.causa===causa&&a.tipo===P.k),ed=editable();
+  let h=`<div class="alista">`+(l.length?l.map(a=>`<div class="aacc">${esc(a.texto)}<div class="am"><span>${esc(a.dep)}</span>·<span>${esc(a.plazo)}</span><button class="aest ae${a.estado}" data-est="${esc(a.id)}" ${ed?"":"disabled"} title="${ed?"Toque para cambiar el estado":"Solo lectura"}">${AES[a.estado]}</button></div></div>`).join(""):`<p class="avacia">Todavía no hay acciones en este paso: la gotera sigue igual.</p>`);
+  if(ed){h+=AC.form===P.k
+    ?`<form class="aform" data-k="${P.k}"><input name="q" maxlength="200" placeholder="¿Qué se hará?" required><select name="d">${ADEPS.map(d=>`<option>${d}</option>`).join("")}</select><input name="p" maxlength="40" placeholder="Plazo (ej. 15 días)" required><button class="btn">Guardar</button></form>`
+    :`<button class="aadd" data-add="${P.k}">+ Agregar acción</button>`}
+  return h+`</div>`;
+};
+const drawAcc=()=>{
+  accLeer().then(renderAcc);renderAcc();
+  clearInterval(AC.tm);AC.tm=setInterval(()=>{if(cur!==7){clearInterval(AC.tm);return}if(AC.form)return;accLeer().then(renderAcc)},20000);
+};
+const accLeer=()=>{
+  if(AC.demo)return Promise.resolve();
+  return fetch(ACC_API+"?api=acciones&t="+Date.now(),{credentials:"omit",redirect:"follow"}).then(r=>r.json()).then(d=>{if(Array.isArray(d)){AC.list=d;AC.msg=""}}).catch(()=>{AC.msg="No se pudieron leer las acciones. Se intentará de nuevo."});
+};
+const accEnviar=o=>{
+  if(AC.demo){
+    if(o.tipoMsg==="accion")AC.list.push({id:"d"+Date.now(),causa:o.causa,tipo:o.tipo,texto:o.texto,dep:o.dep,plazo:o.plazo,estado:0});
+    else{const a=AC.list.find(x=>x.id===o.id);if(a)a.estado=o.estado}
+    return Promise.resolve({ok:true});
+  }
+  return fetch(ACC_API,{method:"POST",credentials:"omit",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({clave:AC.clave},o))}).then(r=>r.json());
+};
+const accTras=d=>{
+  if(d&&d.ok){AC.msg="";return accLeer().then(renderAcc)}
+  if(d&&d.error==="clave"){AC.clave="";try{sessionStorage.removeItem("clave_mando")}catch(e){}AC.msg="La clave de mando no es correcta.";}
+  else AC.msg="No se guardó. Revise su conexión e inténtelo otra vez.";
+  renderAcc();
+};
+const renderAcc=()=>{
+  if(cur!==7)return;
+  const {top,total}=accCausas();
+  if(AC.demo&&!AC.sembrado&&top.length){AC.sembrado=true;
+    const ej=[[0,"cont","Línea alterna de emergencia mientras dure la lluvia","C5","Esta semana",2],[0,"corr","Revisar el respaldo del enlace telefónico","C5","15 días",1],[0,"corr","Asignar un responsable de seguimiento","CMOE","30 días",0],[0,"prev","Simulacro cada 6 meses","CMOE","Trimestre",0],[1,"cont","Reubicar unidades antes de la lluvia","Bomberos","Inmediato",2]];
+    ej.forEach(([i,k,q,d,p,e])=>{if(top[i])AC.list.push({id:"s"+AC.list.length,causa:top[i].x,tipo:k,texto:q,dep:d,plazo:p,estado:e})})}
+  $("aClave").innerHTML=AC.demo?`<span class="err">Modo de prueba:</span> las acciones de esta vista no se guardan en la hoja.`
+    :AC.clave?`<span class="ok">✓ Edición activada.</span> Puede agregar acciones y cambiar su estado. <button class="mb" data-salir="1" type="button">Cerrar edición</button> ${AC.msg?`<span class="err">${esc(AC.msg)}</span>`:""}`
+    :`<form data-clave="1"><b>¿Es parte del mando?</b> <input type="password" name="c" autocomplete="off" placeholder="Clave de mando" aria-label="Clave de mando"><button class="btn" style="padding:8px 16px">Activar edición</button><span class="hint">Sin clave, las acciones se pueden ver pero no cambiar.</span> ${AC.msg?`<span class="err">${esc(AC.msg)}</span>`:""}</form>`;
+  if(!top.length){$("aCausas").innerHTML="";$("aHero").innerHTML="";$("aSvg").innerHTML="";$("aFrase").textContent="";$("aPasos").innerHTML=`<p class="hint">Aún no hay respuestas. Cuando las haya, aquí aparecerán las fallas más marcadas para decidir qué hacer con cada una.</p>`;$("aNota").textContent="";return}
+  if(!AC.causa||!top.some(t=>t.x===AC.causa))AC.causa=top[0].x;
+  const cur_=top.find(t=>t.x===AC.causa);
+  $("aCausas").innerHTML=top.map(t=>`<button class="chip" data-c="${t.x}" aria-pressed="${t.x===AC.causa}">${esc(t.txt)} <b>${t.n}</b></button>`).join("");
+  $("aHero").innerHTML=`<small>Lo que falló</small><h3>${esc(cur_.txt)} · ${cur_.n} de ${total}</h3>`;
+  const E=APASOS.map(P=>accEst(AC.causa,P.k));accEscena(E.map(e=>e.s));
+  $("aPasos").innerHTML=APASOS.map((P,i)=>{const e=E[i];return `<div><button class="apaso as${e.s}" data-p="${P.k}" aria-pressed="${AC.paso===P.k}"><span class="anum">${e.s===2?"✓":P.n}</span><span><small>${P.w}</small><b>${P.t}</b><span class="d">${P.d}</span></span><span class="aprog">${e.n?e.h+" de "+e.n+" hechas":"sin acciones"}</span></button>${AC.paso===P.k?accLista(P,AC.causa):""}</div>`}).join("");
+  $("aNota").textContent="Las acciones se registran por dependencia, sin nombres de personas. Las causas son las más marcadas en el cuestionario.";
+};
+document.addEventListener("click",e=>{
+  if(cur!==7)return;const q=s=>e.target.closest(s);
+  let b;
+  if(b=q("[data-c]")){AC.causa=b.dataset.c;AC.form=null;renderAcc()}
+  else if(b=q("[data-p]")){AC.paso=b.dataset.p;AC.form=null;renderAcc()}
+  else if(b=q("[data-add]")){AC.form=b.dataset.add;renderAcc();const i=$("aPasos").querySelector("input[name=q]");if(i)i.focus()}
+  else if(b=q("[data-est]")){if(!editable())return;const a=AC.list.find(x=>x.id===b.dataset.est);if(!a)return;accEnviar({tipoMsg:"estado",id:a.id,estado:(a.estado+1)%3}).then(accTras).catch(()=>accTras(null))}
+  else if(q("[data-salir]")){AC.clave="";try{sessionStorage.removeItem("clave_mando")}catch(x){}renderAcc()}
+});
+document.addEventListener("submit",e=>{
+  if(cur!==7)return;const f=e.target;
+  if(f.matches("[data-clave]")){e.preventDefault();const v=f.c.value.trim();if(!v)return;AC.clave=v;try{sessionStorage.setItem("clave_mando",v)}catch(x){}AC.msg="";renderAcc()}
+  else if(f.matches(".aform")){e.preventDefault();const o={tipoMsg:"accion",causa:AC.causa,tipo:f.dataset.k,texto:f.q.value.trim(),dep:f.d.value,plazo:f.p.value.trim()};if(!o.texto||!o.plazo)return;AC.form=null;accEnviar(o).then(accTras).catch(()=>accTras(null))}
+});
+
 go(0);
 }
 </script>
