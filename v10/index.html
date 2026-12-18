@@ -456,7 +456,7 @@ details.mas.card>summary{padding:0 0 8px}
 
 <section class="sl" id="s4">
   <p class="kick">Su respuesta · 3 de 3</p>
-  <h2>Cuéntenos uno de esos problemas</h2><p class="hint">Estas preguntas ayudan a comprobar el hecho. Puede dejarlas en blanco.</p>
+  <h2>Revise y envíe</h2><p class="hint">Estas son las causas que marcó. Su respuesta es anónima.</p>
   <div id="s4body"></div>
   <div class="sending"><button class="btn" id="send">Enviar mi respuesta</button> <span id="sendMsg"></span></div>
 </section>
@@ -477,17 +477,17 @@ details.mas.card>summary{padding:0 0 8px}
   </details>
 </section>
 <section class="sl" id="s8">
-  <p class="kick">Paso 4 · Del dato al porqué</p>
-  <h2>De lo que votaron, ¿por qué pasó?</h2>
-  <p class="lead">Estas son las tres causas más votadas. Respondan juntos a las dos preguntas y que alguien lo anote.</p>
+  <p class="kick">Paso 4 · Acciones</p>
+  <h2>¿Qué acción resolvería cada causa?</h2>
+  <p class="lead">Estas son las tres causas más votadas. Escriba la acción que diga el grupo.</p>
+  <div class="card aclave" id="pClave"></div>
   <div id="pTop"></div>
-  <div class="card" id="needB" style="margin-top:14px"></div>
 </section>
 
 <section class="sl" id="s7">
   <p class="kick">Paso 5 · Compromiso</p>
   <h2>Qué haremos, quién y para cuándo</h2>
-  <p class="lead">Estas acciones salen de lo que ustedes votaron y dijeron que habría hecho falta. Cada una necesita un responsable y una fecha.</p>
+  <p class="lead">Estas acciones salen de lo que ustedes votaron. Cada una necesita un responsable y una fecha.</p>
   <div class="card aclave" id="aClave"></div>
   <div class="aesc"><div class="acasa"><svg id="aSvg" viewBox="0 0 400 300" role="img" aria-label="Casa con una gotera"></svg><div id="aFrase"></div></div><div class="apasos" id="aPasos"></div></div>
   <div class="card" id="aSin"></div>
@@ -613,7 +613,7 @@ if(!GAS){let z=7;const rnd=()=>(z=(z*16807)%2147483647)/2147483647;
     REMOTE.push({folio:"s"+i,dep:"BOM",rol:ROLES[Math.floor(rnd()*ROLES.length)].v,turno:String(1+Math.floor(rnd()*3)),niv:NIVS[Math.floor(rnd()*4)].v,items:items.concat(NEEDS.filter(()=>rnd()<.3).map(n=>n.v)),cons,vida:cons===RIESGO})}}
 
 /* ---------- Pantallas ---------- */
-const TITLES=["El problema","Carga de trabajo","Quién es usted","Dónde falló","Qué provocó","Consenso","El porqué","Compromiso"];
+const TITLES=["El problema","Carga de trabajo","Quién es usted","Dónde falló","Enviar","Consenso","Acciones","Compromiso"];
 let cur=0,maxSeen=0;
 const gate=i=>i===2?!!(st.dep&&st.niv):i===3?(st.items.size>0||$("noProb").checked):true;
 const hintFor=i=>i===2?"Elija su puesto o clave y su turno":i===3?"Marque un problema o «No observé problemas»":"";
@@ -1042,16 +1042,8 @@ const drawPareto=S=>{const top=causasTop(S,5),n=S.n;let h=`<p class="q">Las caus
   $("pareto").innerHTML=h};
 const drawS4=()=>{
   const reales=[...st.items].filter(isProb);
-  let h="";
-  if(!reales.length){h=`<p class="lead">No marcó problemas. Puede enviar su respuesta así.</p>`;$("send").textContent="Enviar mi respuesta"}
-  else{
-    h+=`<h3>De los problemas que marcó, seleccione uno</h3><div class="pick">`+reales.map(x=>{const [c,k]=x.split(".");const t=TEMAS[c-1];const txt=k==="x0"?(st.otros[c]||XL[0]):t.sh[k-1];
-      return `<label class="pk"><input type="radio" name="caso" value="${x}" ${st.caso===x||(!st.caso&&x===reales[0])?"checked":""}><span>${esc(txt)}<small>${esc(t.n)}</small></span></label>`}).join("")+`</div>`;
-    h+=`<h3 class="q4">1. ¿Dónde y cuándo ocurrió?</h3><p class="hint">Si no recuerda la hora exacta, indique una aproximada.</p><input type="text" id="evDonde" maxlength="150" placeholder="Lugar" value="${esc(st.ev.d)}"><input type="text" id="evCuando" maxlength="100" placeholder="Hora aproximada" value="${esc(st.ev.c)}">
-    <h3 class="q4">2. ¿Qué se esperaba que ocurriera en esa etapa de la operación y qué observó?</h3><textarea id="evEsp" maxlength="600">${esc(st.ev.e)}</textarea>
-    <h3 class="q4">3. ¿Qué consecuencia tuvo?</h3><div class="cons" id="consOpts">`+CONS.map(c=>`<button class="cn" style="--c:${c.c}" data-v="${esc(c.n)}" aria-pressed="${st.cons===c.n}">${esc(c.n)}</button>`).join("")+`</div>
-    <h3 class="q4">4. ¿Con qué registro se podría comprobar?</h3><p class="hint">Bitácora, registro de radio o GPS, parte operativo u otra fuente. Si conoce el folio, anótelo.</p><input type="text" id="evReg" maxlength="150" value="${esc(st.ev.r)}">`}
-  h+=needHTML();$("s4body").innerHTML=h;
+  $("s4body").innerHTML=reales.length?`<p class="lead">Marcó ${reales.length} causa${reales.length>1?"s":""} de 3:</p>`+reales.map(x=>{const [c,k]=x.split(".");const t=TEMAS[c-1];const txt=k==="x0"?(st.otros[c]||XL[0]):t.sh[k-1];
+    return `<div class="card" style="padding:10px 14px;margin-top:8px"><small style="color:var(--rojo);font-weight:700;text-transform:uppercase;letter-spacing:.04em">${esc(t.n)}</small><div>${esc(txt)}</div></div>`}).join(""):`<p class="lead">No marcó causas. Puede enviar su respuesta así.</p>`;
 };
 $("s4body").addEventListener("click",e=>{const b=e.target.closest(".cn");if(!b)return;st.cons=b.dataset.v;$("consOpts").querySelectorAll(".cn").forEach(x=>x.setAttribute("aria-pressed",x===b))});
 $("s4body").addEventListener("input",e=>{const m={evDonde:"d",evCuando:"c",evEsp:"e",evReg:"r"}[e.target.id];if(m)st.ev[m]=e.target.value});
@@ -1099,7 +1091,7 @@ const drawLive=()=>{
   if(!VIVO.prev&&st.last){TEMAS.forEach((_,k)=>{if(mine(k))VIVO.hasta[k]=Date.now()+2500});_nueva=true}  /* recién envió: se animan sus temas */
   if(VIVO.dep===st.rdep&&VIVO.prev){_ns.forEach((v,k)=>{if(v>VIVO.prev[k]){VIVO.hasta[k]=Date.now()+2500;_nueva=true}});if(S.n>VIVO.prevN)_nueva=true}
   VIVO.dep=st.rdep;VIVO.prev=_ns;VIVO.prevN=S.n;
-  $("fishL").innerHTML=fishHTML(true,S);drawNeed(L);drawPareto(S);
+  $("fishL").innerHTML=fishHTML(true,S);drawPareto(S);
   if(_nueva){$("fishL").querySelector(".head").classList.add("nueva");clearTimeout(VIVO.tm);VIVO.tm=setTimeout(()=>{if(cur===5&&!$("sheet").classList.contains("on"))drawLive()},2600)}
   /* bloque 2: qué falló dentro del tema elegido */
   const i=st.sel,s=i!=null?S.t[i]:null;
@@ -1207,15 +1199,18 @@ const drawCarga=()=>{
 
 /* ---------- Consenso y porqué (pasos 3 y 4) ---------- */
 const causasTop=(S,n)=>{const f=[];S.t.forEach((s,i)=>Object.entries(s.it).forEach(([x,v])=>{if(/^\d+\.\d+$/.test(x))f.push({x,v,i,txt:TEMAS[i].sh[+x.split(".")[1]-1]})}));return f.sort((a,b)=>b.v-a.v).slice(0,n)};
-const PQ={};
-const drawPorque=()=>{
-  const S=calc(lista()),top=causasTop(S,3);
+const rerender=()=>{if(cur===6)renderPorque();else renderAcc()};
+const renderPorque=()=>{
+  if(cur!==6)return;
+  const S=calc(lista()),top=causasTop(S,3),ed=editable();
+  $("pClave").innerHTML=claveHTML();
   $("pTop").innerHTML=!top.length?`<p class="hint">Aún no hay votos. Cuando los haya, aquí aparecen las 3 causas más votadas.</p>`:
-    top.map((c,k)=>`<div class="card pcard"><div class="pn">${k+1}</div><div><small>${esc(TEMAS[c.i].n)} · ${c.v} de ${S.n} votos</small><h3>${esc(c.txt)}</h3>
-    <label class="plab">¿Por qué pasó esto?<textarea data-pq="${c.x}|1" maxlength="400" placeholder="Anote aquí lo que se diga en plenaria">${esc(PQ[c.x+"|1"]||"")}</textarea></label>
-    <label class="plab">¿Qué habría evitado este cuello de botella?<textarea data-pq="${c.x}|2" maxlength="400" placeholder="Anote aquí lo que se diga en plenaria">${esc(PQ[c.x+"|2"]||"")}</textarea></label></div></div>`).join("")+`<p class="hint">Lo que se escribe aquí es solo para esta sesión: no se guarda en la hoja.</p>`;
+    top.map((c,k)=>`<div class="card pcard"><div class="pn">${k+1}</div><div><small>${esc(TEMAS[c.i].n)} · ${c.v} de ${S.n} votos</small><h3>${esc(c.txt)}</h3>`+
+    AC.list.filter(a=>a.causa===c.x).map(a=>`<div class="aacc">${esc(a.texto)}<div class="am"><span>${esc(APASOS.find(p=>p.k===a.tipo).w)}</span></div></div>`).join("")+
+    (ed?`<form class="aform pform" data-x="${c.x}"><input name="q" maxlength="200" placeholder="¿Qué acción la resolvería?" aria-label="Acción" required><select name="k" aria-label="Cuándo"><option value="cont">Ahora</option><option value="corr" selected>Después</option><option value="prev">Siempre</option></select><button class="btn">Agregar</button></form>`:`<p class="hint">Escriba la clave del moderador arriba para anotar acciones.</p>`)+
+    `</div></div>`).join("");
 };
-document.addEventListener("input",e=>{const t=e.target.closest&&e.target.closest("[data-pq]");if(t)PQ[t.dataset.pq]=t.value});
+const drawPorque=()=>{accLeer().then(renderPorque);renderPorque()};
 
 /* ---------- Compromiso (paso 5): contención, corrección y prevención ---------- */
 const ACC_API="https://script.google.com/macros/s/AKfycby5HFbYy9szEOLhZI_qeIe4XG5USgb0bfs9H-_9ZcajKSADXVoujXBElxPCMXhjItT3/exec";
@@ -1253,7 +1248,8 @@ const accEscena=S=>{
   g+=ins(158,244,1,c,"cont")+ins(236,112,2,r,"corr")+ins(262,82,3,p,"prev");
   $("aSvg").innerHTML=g;$("aFrase").innerHTML=accFrase(c,r,p);
 };
-const accFila=(a,ed)=>`<div class="aacc">${esc(a.texto)}<div class="am"><span>${esc(a.dep)}</span>·<span>${esc(a.plazo)}</span><button class="aest ae${a.estado}" data-est="${esc(a.id)}" ${ed?"":"disabled"} title="${ed?"Toque para cambiar el estado":"Solo lectura"}">${AES[a.estado]}</button></div>${a.necesita?`<div class="an">Se necesita: ${esc(a.necesita)}</div>`:""}</div>`;
+const depTxt=a=>a.plazo==="Por definir"?"Por asignar":a.dep;
+const accFila=(a,ed)=>`<div class="aacc">${esc(a.texto)}<div class="am"><span>${esc(depTxt(a))}</span>·<span>${esc(a.plazo)}</span><button class="aest ae${a.estado}" data-est="${esc(a.id)}" ${ed?"":"disabled"} title="${ed?"Toque para cambiar el estado":"Solo lectura"}">${AES[a.estado]}</button></div>${a.necesita?`<div class="an">Se necesita: ${esc(a.necesita)}</div>`:""}</div>`;
 const accForm=(P,p)=>`<form class="aform" data-k="${P.k}" data-pn="${p?p.n:9}"><input name="q" maxlength="200" placeholder="¿Qué se hará?" value="${p?esc(p.t):""}" ${p?"readonly":""} required><select name="d" aria-label="Corporación responsable">${ADEPS.map(d=>`<option>${d}</option>`).join("")}</select><input name="p" maxlength="40" placeholder="Fecha límite (ej. 15 de enero)" required><input name="n" maxlength="200" placeholder="¿Qué se necesita para activarlo?"><button class="btn">Guardar</button></form>`;
 const accPaso=P=>{
   const ed=editable();let h=`<div class="alista">`;
@@ -1261,12 +1257,12 @@ const accPaso=P=>{
     h+=`<div class="prop"><div class="ph"><b>${esc(p.t)}</b><span class="pv">${v} voto${v===1?"":"s"}</span></div><div class="pf">${esc(p.f)}</div>`+cs.map(a=>accFila(a,ed)).join("");
     if(!cs.length)h+=ed?(AC.form==="p"+p.n?accForm(P,p):`<button class="aadd" data-comp="${p.n}">Comprometer esta acción</button>`):`<div class="hint" style="margin:6px 0 0">Sin responsable todavía.</div>`;
     h+=`</div>`});
-  h+=AC.list.filter(a=>a.tipo===P.k&&a.causa==="10.9").map(a=>accFila(a,ed)).join("");
+  h+=AC.list.filter(a=>a.tipo===P.k&&!/^10\.[1-4]$/.test(a.causa)).map(a=>accFila(a,ed)).join("");
   if(ed)h+=AC.form==="a"+P.k?accForm(P,null):`<button class="aadd" data-add="${P.k}">+ Agregar otra acción</button>`;
   return h+`</div>`};
 const accTabla=()=>{const o={cont:0,corr:1,prev:2},l=AC.list.slice().sort((a,b)=>o[a.tipo]-o[b.tipo]);
   if(!l.length)return `<p class="q">Tablero de compromisos</p><h3>Todavía no hay compromisos</h3><p class="hint">Cuando una acción tenga responsable y fecha, aparecerá aquí.</p>`;
-  return `<p class="q">Tablero de compromisos</p><div style="overflow-x:auto"><table class="atab"><thead><tr><th>Acción</th><th>Responsable</th><th>Fecha límite</th><th>¿Qué se necesita?</th><th>Estado</th></tr></thead><tbody>`+l.map(a=>`<tr><td>${esc(a.texto)}</td><td>${esc(a.dep)}</td><td>${esc(a.plazo)}</td><td>${esc(a.necesita||"—")}</td><td>${AES[a.estado]}</td></tr>`).join("")+`</tbody></table></div>`};
+  return `<p class="q">Tablero de compromisos</p><div style="overflow-x:auto"><table class="atab"><thead><tr><th>Acción</th><th>Responsable</th><th>Fecha límite</th><th>¿Qué se necesita?</th><th>Estado</th></tr></thead><tbody>`+l.map(a=>`<tr><td>${esc(a.texto)}</td><td>${esc(depTxt(a))}</td><td>${esc(a.plazo)}</td><td>${esc(a.necesita||"—")}</td><td>${AES[a.estado]}</td></tr>`).join("")+`</tbody></table></div>`};
 const drawAcc=()=>{
   accLeer().then(renderAcc);renderAcc();
   clearInterval(AC.tm);AC.tm=setInterval(()=>{if(cur!==7){clearInterval(AC.tm);return}if(AC.form)return;accLeer().then(renderAcc)},20000);
@@ -1284,18 +1280,19 @@ const accEnviar=o=>{
   return fetch(ACC_API,{method:"POST",credentials:"omit",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({clave:AC.clave},o))}).then(r=>r.json());
 };
 const accTras=d=>{
-  if(d&&d.ok){AC.msg="";return accLeer().then(renderAcc)}
-  if(d&&d.error==="clave"){AC.clave="";try{sessionStorage.removeItem("clave_mando")}catch(e){}AC.msg="La clave de mando no es correcta.";}
+  if(d&&d.ok){AC.msg="";return accLeer().then(rerender)}
+  if(d&&d.error==="clave"){AC.clave="";try{sessionStorage.removeItem("clave_mando")}catch(e){}AC.msg="La clave del moderador no es correcta.";}
   else AC.msg="No se guardó. Revise su conexión e inténtelo otra vez.";
-  renderAcc();
+  rerender();
 };
+const claveHTML=()=>AC.demo?`<span class="err">Modo de prueba:</span> las acciones de esta vista no se guardan en la hoja.`
+    :AC.clave?`<span class="ok">✓ Edición activada.</span> Puede agregar acciones y cambiar su estado. <button class="mb" data-salir="1" type="button">Cerrar edición</button> ${AC.msg?`<span class="err">${esc(AC.msg)}</span>`:""}`
+    :`<form data-clave="1"><b>Solo quien modera la sesión</b> <input type="password" name="c" autocomplete="off" placeholder="Clave del moderador" aria-label="Clave del moderador"><button class="btn" style="padding:8px 16px">Activar edición</button><span class="hint">Sin clave, se puede ver pero no cambiar.</span> ${AC.msg?`<span class="err">${esc(AC.msg)}</span>`:""}</form>`;
 const renderAcc=()=>{
   if(cur!==7)return;
   if(AC.demo&&!AC.sembrado){AC.sembrado=true;
     [["10.1","cont","Frecuencia Táctica Interdependencias","C5","Esta semana","Acordar un canal con Cruz Roja, Protección Civil y Policía",2],["10.2","corr","COE","CMOE","60 días","Espacio, mapa único y turnos de enlace",1]].forEach((x,i)=>AC.list.push({id:"s"+i,causa:x[0],tipo:x[1],texto:x[2],dep:x[3],plazo:x[4],necesita:x[5],estado:x[6]}))}
-  $("aClave").innerHTML=AC.demo?`<span class="err">Modo de prueba:</span> las acciones de esta vista no se guardan en la hoja.`
-    :AC.clave?`<span class="ok">✓ Edición activada.</span> Puede agregar acciones y cambiar su estado. <button class="mb" data-salir="1" type="button">Cerrar edición</button> ${AC.msg?`<span class="err">${esc(AC.msg)}</span>`:""}`
-    :`<form data-clave="1"><b>¿Es parte del mando?</b> <input type="password" name="c" autocomplete="off" placeholder="Clave de mando" aria-label="Clave de mando"><button class="btn" style="padding:8px 16px">Activar edición</button><span class="hint">Sin clave, las acciones se pueden ver pero no cambiar.</span> ${AC.msg?`<span class="err">${esc(AC.msg)}</span>`:""}</form>`;
+  $("aClave").innerHTML=claveHTML();
   const E=APASOS.map(P=>accEst(P.k));accEscena(E.map(e=>e.s));
   $("aPasos").innerHTML=APASOS.map((P,i)=>{const e=E[i];return `<div><button class="apaso as${e.s}" data-p="${P.k}" aria-pressed="${AC.paso===P.k}"><span class="anum">${e.s===2?"✓":P.n}</span><span><small>${P.w}</small><b>${P.t}</b><span class="d">${P.d}</span></span><span class="aprog">${e.n?e.h+" de "+e.n+" hechas":"sin acciones"}</span></button>${AC.paso===P.k?accPaso(P):""}</div>`}).join("");
   const sin=accSin();
@@ -1303,17 +1300,18 @@ const renderAcc=()=>{
   $("aTabla").innerHTML=accTabla();
 };
 document.addEventListener("click",e=>{
-  if(cur!==7)return;const q=s=>e.target.closest(s);
+  if(cur!==7&&cur!==6)return;const q=s=>e.target.closest(s);
   let b;
   if(b=q("[data-p]")){AC.paso=b.dataset.p;AC.form=null;renderAcc()}
   else if(b=q("[data-comp]")){AC.form="p"+b.dataset.comp;renderAcc();const i=$("aPasos").querySelector("input[name=p]");if(i)i.focus()}
   else if(b=q("[data-add]")){AC.form="a"+b.dataset.add;renderAcc();const i=$("aPasos").querySelector("input[name=q]");if(i)i.focus()}
   else if(b=q("[data-est]")){if(!editable())return;const a=AC.list.find(x=>x.id===b.dataset.est);if(!a)return;accEnviar({tipoMsg:"estado",id:a.id,estado:(a.estado+1)%3}).then(accTras).catch(()=>accTras(null))}
-  else if(q("[data-salir]")){AC.clave="";try{sessionStorage.removeItem("clave_mando")}catch(x){}renderAcc()}
+  else if(q("[data-salir]")){AC.clave="";try{sessionStorage.removeItem("clave_mando")}catch(x){}rerender()}
 });
 document.addEventListener("submit",e=>{
-  if(cur!==7)return;const f=e.target;
-  if(f.matches("[data-clave]")){e.preventDefault();const v=f.c.value.trim();if(!v)return;AC.clave=v;try{sessionStorage.setItem("clave_mando",v)}catch(x){}AC.msg="";renderAcc()}
+  if(cur!==7&&cur!==6)return;const f=e.target;
+  if(f.matches("[data-clave]")){e.preventDefault();const v=f.c.value.trim();if(!v)return;AC.clave=v;try{sessionStorage.setItem("clave_mando",v)}catch(x){}AC.msg="";rerender()}
+  else if(f.matches(".pform")){e.preventDefault();const o={tipoMsg:"accion",causa:f.dataset.x,tipo:f.k.value,texto:f.q.value.trim(),dep:"Otra",plazo:"Por definir",necesita:""};if(!o.texto)return;accEnviar(o).then(accTras).catch(()=>accTras(null))}
   else if(f.matches(".aform")){e.preventDefault();const o={tipoMsg:"accion",causa:"10."+f.dataset.pn,tipo:f.dataset.k,texto:f.q.value.trim(),dep:f.d.value,plazo:f.p.value.trim(),necesita:f.n.value.trim()};if(!o.texto||!o.plazo)return;AC.form=null;accEnviar(o).then(accTras).catch(()=>accTras(null))}
 });
 
