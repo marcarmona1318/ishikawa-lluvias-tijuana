@@ -476,16 +476,8 @@ details.mas.card>summary{padding:0 0 8px}
   </div>
   </details>
 </section>
-<section class="sl" id="s8">
-  <p class="kick">Paso 4 · Acciones</p>
-  <h2>¿Qué acción resolvería cada causa?</h2>
-  <p class="lead">Estas son las tres causas más votadas. Escriba la acción que diga el grupo.</p>
-  <div class="card aclave" id="pClave"></div>
-  <div id="pTop"></div>
-</section>
-
 <section class="sl" id="s7">
-  <p class="kick">Paso 5 · Compromiso</p>
+  <p class="kick">Paso 4 · Compromiso</p>
   <h2>Qué haremos, quién y para cuándo</h2>
   <p class="lead">Estas acciones salen de lo que ustedes votaron. Cada una necesita un responsable y una fecha.</p>
   <div class="card aclave" id="aClave"></div>
@@ -613,7 +605,7 @@ if(!GAS){let z=7;const rnd=()=>(z=(z*16807)%2147483647)/2147483647;
     REMOTE.push({folio:"s"+i,dep:"BOM",rol:ROLES[Math.floor(rnd()*ROLES.length)].v,turno:String(1+Math.floor(rnd()*3)),niv:NIVS[Math.floor(rnd()*4)].v,items:items.concat(NEEDS.filter(()=>rnd()<.3).map(n=>n.v)),cons,vida:cons===RIESGO})}}
 
 /* ---------- Pantallas ---------- */
-const TITLES=["El problema","Carga de trabajo","Quién es usted","Dónde falló","Enviar","Consenso","Acciones","Compromiso"];
+const TITLES=["El problema","Carga de trabajo","Quién es usted","Dónde falló","Enviar","Consenso","Compromiso"];
 let cur=0,maxSeen=0;
 const gate=i=>i===2?!!(st.dep&&st.niv):i===3?(st.items.size>0||$("noProb").checked):true;
 const hintFor=i=>i===2?"Elija su puesto o clave y su turno":i===3?"Marque un problema o «No observé problemas»":"";
@@ -622,13 +614,13 @@ const nav=()=>{
   $("dots").innerHTML=TITLES.map((t,i)=>`<button class="${i===cur?"on":i<cur?"done":""}" data-i="${i}" aria-label="${esc(t)}" aria-current="${i===cur}"></button>`).join("");
   const ok=gate(cur);
   $("prev").disabled=cur===0;
-  $("next").style.visibility=(cur===4||cur===7)?"hidden":"visible";
+  $("next").style.visibility=(cur===4||cur===6)?"hidden":"visible";
   $("next").disabled=!ok;
-  $("mid").textContent=ok?`Paso ${[1,1,2,2,2,3,4,5][cur]} de 5 · ${TITLES[cur]}`:hintFor(cur);
+  $("mid").textContent=ok?`Paso ${[1,1,2,2,2,3,4][cur]} de 4 · ${TITLES[cur]}`:hintFor(cur);
   $("mid").className=ok?"":"warn";
 };
 const go=i=>{
-  if(i<0||i>7||!canGo(i))return;
+  if(i<0||i>6||!canGo(i))return;
   closeSheet();cur=i;maxSeen=Math.max(maxSeen,i);
   document.querySelectorAll(".sl").forEach((s,k)=>s.classList.toggle("on",k===i));
   scrollTo(0,0);hideTip();nav();
@@ -638,8 +630,7 @@ const go=i=>{
   if(i===3)drawFish();
   if(i===4)drawS4();
   if(i===5)drawLive();
-  if(i===6)drawPorque();
-  if(i===7)drawAcc();
+  if(i===6)drawAcc();
 };
 $("prev").onclick=()=>go(cur-1);
 $("next").onclick=()=>go(cur+1);
@@ -1199,20 +1190,9 @@ const drawCarga=()=>{
 
 /* ---------- Consenso y porqué (pasos 3 y 4) ---------- */
 const causasTop=(S,n)=>{const f=[];S.t.forEach((s,i)=>Object.entries(s.it).forEach(([x,v])=>{if(/^\d+\.\d+$/.test(x))f.push({x,v,i,txt:TEMAS[i].sh[+x.split(".")[1]-1]})}));return f.sort((a,b)=>b.v-a.v).slice(0,n)};
-const rerender=()=>{if(cur===6)renderPorque();else renderAcc()};
-const renderPorque=()=>{
-  if(cur!==6)return;
-  const S=calc(lista()),top=causasTop(S,3),ed=editable();
-  $("pClave").innerHTML=claveHTML();
-  $("pTop").innerHTML=!top.length?`<p class="hint">Aún no hay votos. Cuando los haya, aquí aparecen las 3 causas más votadas.</p>`:
-    top.map((c,k)=>`<div class="card pcard"><div class="pn">${k+1}</div><div><small>${esc(TEMAS[c.i].n)} · ${c.v} de ${S.n} votos</small><h3>${esc(c.txt)}</h3>`+
-    AC.list.filter(a=>a.causa===c.x).map(a=>`<div class="aacc">${esc(a.texto)}<div class="am"><span>${esc(APASOS.find(p=>p.k===a.tipo).w)}</span></div></div>`).join("")+
-    (ed?`<form class="aform pform" data-x="${c.x}"><input name="q" maxlength="200" placeholder="¿Qué acción la resolvería?" aria-label="Acción" required><select name="k" aria-label="Cuándo"><option value="cont">Ahora</option><option value="corr" selected>Después</option><option value="prev">Siempre</option></select><button class="btn">Agregar</button></form>`:`<p class="hint">Escriba la clave del moderador arriba para anotar acciones.</p>`)+
-    `</div></div>`).join("");
-};
-const drawPorque=()=>{accLeer().then(renderPorque);renderPorque()};
+const rerender=()=>renderAcc();
 
-/* ---------- Compromiso (paso 5): contención, corrección y prevención ---------- */
+/* ---------- Compromiso (paso 4): contención, corrección y prevención ---------- */
 const ACC_API="https://script.google.com/macros/s/AKfycby5HFbYy9szEOLhZI_qeIe4XG5USgb0bfs9H-_9ZcajKSADXVoujXBElxPCMXhjItT3/exec";
 const AC={list:[],paso:"cont",clave:"",demo:!ACC_API,form:null,msg:"",tm:null,sembrado:false};
 try{AC.clave=sessionStorage.getItem("clave_mando")||""}catch(e){}
@@ -1265,7 +1245,7 @@ const accTabla=()=>{const o={cont:0,corr:1,prev:2},l=AC.list.slice().sort((a,b)=
   return `<p class="q">Tablero de compromisos</p><div style="overflow-x:auto"><table class="atab"><thead><tr><th>Acción</th><th>Responsable</th><th>Fecha límite</th><th>¿Qué se necesita?</th><th>Estado</th></tr></thead><tbody>`+l.map(a=>`<tr><td>${esc(a.texto)}</td><td>${esc(depTxt(a))}</td><td>${esc(a.plazo)}</td><td>${esc(a.necesita||"—")}</td><td>${AES[a.estado]}</td></tr>`).join("")+`</tbody></table></div>`};
 const drawAcc=()=>{
   accLeer().then(renderAcc);renderAcc();
-  clearInterval(AC.tm);AC.tm=setInterval(()=>{if(cur!==7){clearInterval(AC.tm);return}if(AC.form)return;accLeer().then(renderAcc)},20000);
+  clearInterval(AC.tm);AC.tm=setInterval(()=>{if(cur!==6){clearInterval(AC.tm);return}if(AC.form)return;accLeer().then(renderAcc)},20000);
 };
 const accLeer=()=>{
   if(AC.demo)return Promise.resolve();
@@ -1289,7 +1269,7 @@ const claveHTML=()=>AC.demo?`<span class="err">Modo de prueba:</span> las accion
     :AC.clave?`<span class="ok">✓ Edición activada.</span> Puede agregar acciones y cambiar su estado. <button class="mb" data-salir="1" type="button">Cerrar edición</button> ${AC.msg?`<span class="err">${esc(AC.msg)}</span>`:""}`
     :`<form data-clave="1"><b>Solo quien modera la sesión</b> <input type="password" name="c" autocomplete="off" placeholder="Clave del moderador" aria-label="Clave del moderador"><button class="btn" style="padding:8px 16px">Activar edición</button><span class="hint">Sin clave, se puede ver pero no cambiar.</span> ${AC.msg?`<span class="err">${esc(AC.msg)}</span>`:""}</form>`;
 const renderAcc=()=>{
-  if(cur!==7)return;
+  if(cur!==6)return;
   if(AC.demo&&!AC.sembrado){AC.sembrado=true;
     [["10.1","cont","Frecuencia Táctica Interdependencias","C5","Esta semana","Acordar un canal con Cruz Roja, Protección Civil y Policía",2],["10.2","corr","COE","CMOE","60 días","Espacio, mapa único y turnos de enlace",1]].forEach((x,i)=>AC.list.push({id:"s"+i,causa:x[0],tipo:x[1],texto:x[2],dep:x[3],plazo:x[4],necesita:x[5],estado:x[6]}))}
   $("aClave").innerHTML=claveHTML();
@@ -1300,7 +1280,7 @@ const renderAcc=()=>{
   $("aTabla").innerHTML=accTabla();
 };
 document.addEventListener("click",e=>{
-  if(cur!==7&&cur!==6)return;const q=s=>e.target.closest(s);
+  if(cur!==6)return;const q=s=>e.target.closest(s);
   let b;
   if(b=q("[data-p]")){AC.paso=b.dataset.p;AC.form=null;renderAcc()}
   else if(b=q("[data-comp]")){AC.form="p"+b.dataset.comp;renderAcc();const i=$("aPasos").querySelector("input[name=p]");if(i)i.focus()}
@@ -1309,9 +1289,8 @@ document.addEventListener("click",e=>{
   else if(q("[data-salir]")){AC.clave="";try{sessionStorage.removeItem("clave_mando")}catch(x){}rerender()}
 });
 document.addEventListener("submit",e=>{
-  if(cur!==7&&cur!==6)return;const f=e.target;
+  if(cur!==6)return;const f=e.target;
   if(f.matches("[data-clave]")){e.preventDefault();const v=f.c.value.trim();if(!v)return;AC.clave=v;try{sessionStorage.setItem("clave_mando",v)}catch(x){}AC.msg="";rerender()}
-  else if(f.matches(".pform")){e.preventDefault();const o={tipoMsg:"accion",causa:f.dataset.x,tipo:f.k.value,texto:f.q.value.trim(),dep:"Otra",plazo:"Por definir",necesita:""};if(!o.texto)return;accEnviar(o).then(accTras).catch(()=>accTras(null))}
   else if(f.matches(".aform")){e.preventDefault();const o={tipoMsg:"accion",causa:"10."+f.dataset.pn,tipo:f.dataset.k,texto:f.q.value.trim(),dep:f.d.value,plazo:f.p.value.trim(),necesita:f.n.value.trim()};if(!o.texto||!o.plazo)return;AC.form=null;accEnviar(o).then(accTras).catch(()=>accTras(null))}
 });
 
