@@ -431,7 +431,38 @@ details.mas.card>summary{padding:0 0 8px}
 </section>
 
 
-
+<section class="sl" id="s1">
+  <p class="kick">Paso 1 · La foto real · la lluvia</p>
+  <h2>Así avanzó la lluvia y así se acumuló el trabajo</h2>
+  <p class="lead" id="sum"></p>
+  <div class="card ctl"><button class="btn" id="play">Reproducir el día</button><input type="range" id="tl" min="0" max="47" value="14" aria-label="Hora del día"><span id="tlab"></span></div>
+  <div class="card tipos"><div class="tphd"><b>Tipo de incidente</b><button class="mb" id="tpAll" type="button" aria-pressed="true">Todos</button><span class="hint" id="tpInfo"></span></div><div class="chips" id="tpChips"></div><button class="lk" id="tpMore" type="button">Ver todos los tipos</button></div>
+  <div class="stack">
+    <div class="card"><h3>¿Dónde llovió y dónde se atendió?</h3>
+      <div class="mctl"><div class="seg" id="seg" role="group" aria-label="Qué servicios mostrar"><button data-m="acum" aria-pressed="true">Acumulado</button><button data-m="hora" aria-pressed="false">Solo esta hora</button></div><div class="seg" id="segV" role="group" aria-label="Cómo ver los servicios"><button data-v="calor" aria-pressed="true">Mapa de calor</button><button data-v="ico" aria-pressed="false">Iconos</button></div>
+        <button class="mb" id="bCity" type="button">Ver toda la ciudad</button><button class="mb" id="bLyr" type="button" aria-expanded="false">Capas</button><button class="mb" id="bBase" type="button" aria-pressed="false">Ocultar mapa base</button></div>
+      <div class="mctl rt"><label>Recorrido de una estación <select id="rtSel"></select></label><label>Regresó a su estación si pasa <select id="rtGap"><option value="1">1 hora o más</option><option value="2">2 horas o más</option></select> sin servicio</label></div>
+      <p class="hint" id="mapHint"></p>
+      <div class="mapwrap"><div id="map" role="region" aria-label="Mapa de lluvia, estaciones y servicios"></div>
+      <div class="lyr" id="lyr" hidden>
+        <button class="x" id="lyrX" type="button" aria-label="Cerrar capas">✕</button>
+        <h4>Mapa base</h4>
+        <label><input type="radio" name="bm" value="claro"> Claro (limpio)</label><label><input type="radio" name="bm" value="calles" checked> Calles</label><label><input type="radio" name="bm" value="satelite"> Satélite</label><label><input type="radio" name="bm" value="topo"> Relieve</label><label><input type="radio" name="bm" value="ninguno"> Sin mapa base</label>
+        <h4>Incidentes</h4>
+        <label><input type="checkbox" id="cCalor" checked> Mapa de calor</label><label><input type="checkbox" id="cPts"> Puntos</label><label><input type="checkbox" id="cIco"> Iconos</label>
+        <h4>Bomberos</h4><label><input type="checkbox" id="cEst" checked> Estaciones</label>
+        <h4>Lluvia</h4><label><input type="checkbox" id="cRain"> Lluvia estimada (NASA)</label>
+        <h4>Hidrografía (INEGI)</h4>
+        <label><input type="checkbox" id="cAP" checked> Arroyos principales</label><label><input type="checkbox" id="cAA"> Afluentes</label><label><input type="checkbox" id="cAS"> Subarroyos</label><label><input type="checkbox" id="cSub"> Subcuencas</label>
+        <h4>Ajustes del calor</h4>
+        <label class="rg">Radio <input type="range" id="hR" min="10" max="50" value="24"></label><label class="rg">Intensidad <input type="range" id="hI" min="1" max="12" value="6"></label>
+      </div></div>
+      <div class="lg" id="mapLg"></div></div>
+    <div class="card" id="rtCard" hidden><h3 id="rtTitle"></h3><p class="hint">Líneas rectas entre puntos, no son las calles. El tablero guarda solo la hora, no los minutos: dentro de una misma hora el orden es aproximado, y «regresó a su estación» es una estimación.</p><ol class="rtl" id="rtList"></ol></div>
+    <div class="card"><h3>Lluvia y servicios, hora por hora</h3><p class="hint">Toque una hora para verla en el mapa.</p><svg id="chart" viewBox="0 0 560 300" width="100%" role="img" aria-label="Lluvia estimada y servicios por hora"></svg></div>
+  </div>
+  <p class="src">Lluvia: estimación satelital NASA IMERG, promedio sobre la zona urbana de Tijuana (resolución de unos 10 km); no sustituye a los pluviómetros. Servicios: tablero de Bomberos, turno PRIMERO, 1 y 2 de diciembre. Arroyos: INEGI, Red hidrográfica 1:50 000 edición 2.0 (2010; subcuencas R. Tijuana, R. Las Palmas y A. El Descanso), sin nombres; el orden es el de Strahler: 1 es cabecera y 5 cauce principal. La cartografía base es anterior a 2010 y no refleja la urbanización reciente.</p>
+</section>
 
 <section class="sl" id="s2">
   <p class="kick">Su respuesta · 1 de 3 · anónima</p>
@@ -487,38 +518,6 @@ details.mas.card>summary{padding:0 0 8px}
   <p class="src" id="aNota">Las acciones se registran por dependencia, sin nombres de personas.</p>
 </section>
 
-<section class="sl" id="s1">
-  <p class="kick">Cómo avanzó el día</p>
-  <h2>Así avanzó la lluvia y así se acumuló el trabajo</h2>
-  <p class="lead" id="sum"></p>
-  <div class="card ctl"><button class="btn" id="play">Reproducir el día</button><input type="range" id="tl" min="0" max="47" value="14" aria-label="Hora del día"><span id="tlab"></span></div>
-  <div class="card tipos"><div class="tphd"><b>Tipo de incidente</b><button class="mb" id="tpAll" type="button" aria-pressed="true">Todos</button><span class="hint" id="tpInfo"></span></div><div class="chips" id="tpChips"></div><button class="lk" id="tpMore" type="button">Ver todos los tipos</button></div>
-  <div class="stack">
-    <div class="card"><h3>¿Dónde llovió y dónde se atendió?</h3>
-      <div class="mctl"><div class="seg" id="seg" role="group" aria-label="Qué servicios mostrar"><button data-m="acum" aria-pressed="true">Acumulado</button><button data-m="hora" aria-pressed="false">Solo esta hora</button></div><div class="seg" id="segV" role="group" aria-label="Cómo ver los servicios"><button data-v="calor" aria-pressed="true">Mapa de calor</button><button data-v="ico" aria-pressed="false">Iconos</button></div>
-        <button class="mb" id="bCity" type="button">Ver toda la ciudad</button><button class="mb" id="bLyr" type="button" aria-expanded="false">Capas</button><button class="mb" id="bBase" type="button" aria-pressed="false">Ocultar mapa base</button></div>
-      <div class="mctl rt"><label>Recorrido de una estación <select id="rtSel"></select></label><label>Regresó a su estación si pasa <select id="rtGap"><option value="1">1 hora o más</option><option value="2">2 horas o más</option></select> sin servicio</label></div>
-      <p class="hint" id="mapHint"></p>
-      <div class="mapwrap"><div id="map" role="region" aria-label="Mapa de lluvia, estaciones y servicios"></div>
-      <div class="lyr" id="lyr" hidden>
-        <button class="x" id="lyrX" type="button" aria-label="Cerrar capas">✕</button>
-        <h4>Mapa base</h4>
-        <label><input type="radio" name="bm" value="claro"> Claro (limpio)</label><label><input type="radio" name="bm" value="calles" checked> Calles</label><label><input type="radio" name="bm" value="satelite"> Satélite</label><label><input type="radio" name="bm" value="topo"> Relieve</label><label><input type="radio" name="bm" value="ninguno"> Sin mapa base</label>
-        <h4>Incidentes</h4>
-        <label><input type="checkbox" id="cCalor" checked> Mapa de calor</label><label><input type="checkbox" id="cPts"> Puntos</label><label><input type="checkbox" id="cIco"> Iconos</label>
-        <h4>Bomberos</h4><label><input type="checkbox" id="cEst" checked> Estaciones</label>
-        <h4>Lluvia</h4><label><input type="checkbox" id="cRain"> Lluvia estimada (NASA)</label>
-        <h4>Hidrografía (INEGI)</h4>
-        <label><input type="checkbox" id="cAP" checked> Arroyos principales</label><label><input type="checkbox" id="cAA"> Afluentes</label><label><input type="checkbox" id="cAS"> Subarroyos</label><label><input type="checkbox" id="cSub"> Subcuencas</label>
-        <h4>Ajustes del calor</h4>
-        <label class="rg">Radio <input type="range" id="hR" min="10" max="50" value="24"></label><label class="rg">Intensidad <input type="range" id="hI" min="1" max="12" value="6"></label>
-      </div></div>
-      <div class="lg" id="mapLg"></div></div>
-    <div class="card" id="rtCard" hidden><h3 id="rtTitle"></h3><p class="hint">Líneas rectas entre puntos, no son las calles. El tablero guarda solo la hora, no los minutos: dentro de una misma hora el orden es aproximado, y «regresó a su estación» es una estimación.</p><ol class="rtl" id="rtList"></ol></div>
-    <div class="card"><h3>Lluvia y servicios, hora por hora</h3><p class="hint">Toque una hora para verla en el mapa.</p><svg id="chart" viewBox="0 0 560 300" width="100%" role="img" aria-label="Lluvia estimada y servicios por hora"></svg></div>
-  </div>
-  <p class="src">Lluvia: estimación satelital NASA IMERG, promedio sobre la zona urbana de Tijuana (resolución de unos 10 km); no sustituye a los pluviómetros. Servicios: tablero de Bomberos, turno PRIMERO, 1 y 2 de diciembre. Arroyos: INEGI, Red hidrográfica 1:50 000 edición 2.0 (2010; subcuencas R. Tijuana, R. Las Palmas y A. El Descanso), sin nombres; el orden es el de Strahler: 1 es cabecera y 5 cauce principal. La cartografía base es anterior a 2010 y no refleja la urbanización reciente.</p>
-</section>
 </main>
 
 <footer class="nav"><div><button class="btn o" id="prev">Anterior</button><span id="mid"></span><button class="btn" id="next">Siguiente</button></div></footer>
@@ -605,32 +604,33 @@ if(!GAS){let z=7;const rnd=()=>(z=(z*16807)%2147483647)/2147483647;
     REMOTE.push({folio:"s"+i,dep:"BOM",rol:ROLES[Math.floor(rnd()*ROLES.length)].v,turno:String(1+Math.floor(rnd()*3)),niv:NIVS[Math.floor(rnd()*4)].v,items:items.concat(NEEDS.filter(()=>rnd()<.3).map(n=>n.v)),cons,vida:cons===RIESGO})}}
 
 /* ---------- Pantallas ---------- */
-const TITLES=["El problema","Carga de trabajo","Quién es usted","Dónde falló","Enviar","Consenso","Compromiso"];
+const TITLES=["El problema","Carga de trabajo","Dónde y cuándo","Quién es usted","Dónde falló","Enviar","Consenso","Compromiso"];
 let cur=0,maxSeen=0;
-const gate=i=>i===2?!!(st.dep&&st.niv):i===3?(st.items.size>0||$("noProb").checked):true;
-const hintFor=i=>i===2?"Elija su puesto o clave y su turno":i===3?"Marque un problema o «No observé problemas»":"";
-const canGo=i=>{if(i>=5)return true;for(let j=0;j<i;j++)if(!gate(j))return false;return true};
+const gate=i=>i===3?!!(st.dep&&st.niv):i===4?(st.items.size>0||$("noProb").checked):true;
+const hintFor=i=>i===3?"Elija su puesto o clave y su turno":i===4?"Marque un problema o «No observé problemas»":"";
+const canGo=i=>{if(i>=6)return true;for(let j=0;j<i;j++)if(!gate(j))return false;return true};
 const nav=()=>{
   $("dots").innerHTML=TITLES.map((t,i)=>`<button class="${i===cur?"on":i<cur?"done":""}" data-i="${i}" aria-label="${esc(t)}" aria-current="${i===cur}"></button>`).join("");
   const ok=gate(cur);
   $("prev").disabled=cur===0;
-  $("next").style.visibility=(cur===4||cur===6)?"hidden":"visible";
+  $("next").style.visibility=(cur===5||cur===7)?"hidden":"visible";
   $("next").disabled=!ok;
-  $("mid").textContent=ok?`Paso ${[1,1,2,2,2,3,4][cur]} de 4 · ${TITLES[cur]}`:hintFor(cur);
+  $("mid").textContent=ok?`Paso ${[1,1,1,2,2,2,3,4][cur]} de 4 · ${TITLES[cur]}`:hintFor(cur);
   $("mid").className=ok?"":"warn";
 };
 const go=i=>{
-  if(i<0||i>6||!canGo(i))return;
+  if(i<0||i>7||!canGo(i))return;
   closeSheet();cur=i;maxSeen=Math.max(maxSeen,i);
   document.querySelectorAll(".sl").forEach((s,k)=>s.classList.toggle("on",k===i));
   scrollTo(0,0);hideTip();nav();
   if(i===0)countUp();
   stopPlay();
   if(i===1)drawCarga();
-  if(i===3)drawFish();
-  if(i===4)drawS4();
-  if(i===5)drawLive();
-  if(i===6)drawAcc();
+  if(i===2)enterTime();
+  if(i===4)drawFish();
+  if(i===5)drawS4();
+  if(i===6)drawLive();
+  if(i===7)drawAcc();
 };
 $("prev").onclick=()=>go(cur-1);
 $("next").onclick=()=>go(cur+1);
@@ -992,7 +992,7 @@ const openSheet=i=>{
   h+=`<button class="btn" id="shOk">Listo</button>`;
   $("pan").innerHTML=h;$("sheet").classList.add("on");document.body.style.overflow="hidden";
 };
-const closeSheet=()=>{if(!$("sheet").classList.contains("on"))return;$("sheet").classList.remove("on");document.body.style.overflow="";openI=-1;if(cur===3){drawFish();nav()}};
+const closeSheet=()=>{if(!$("sheet").classList.contains("on"))return;$("sheet").classList.remove("on");document.body.style.overflow="";openI=-1;if(cur===4){drawFish();nav()}};
 $("sheet").addEventListener("click",e=>{
   if(e.target===$("sheet")||e.target.id==="shOk")return closeSheet();
   
@@ -1046,7 +1046,7 @@ $("send").addEventListener("click",()=>{
   const r={folio,dep:"BOM",mesa:st.rol+"|"+st.turno,rol:st.rol,turno:st.turno,otraDep:"",niv:"OP",items,sinProblemas:$("noProb").checked,otros:st.otros,
     caso:con&&sel?sel.value:"",donde:con?v("evDonde"):"",cuando:con?v("evCuando"):"",esperado:con?v("evEsp"):"",cons:(con&&st.cons)||"Sin dato",registro:con?v("evReg"):""};
   r.vida=r.cons===RIESGO;
-  const done=()=>{MINE.push(r);st.last=folio;$("sendMsg").textContent="";$("send").disabled=false;st.sel=null;go(5)};
+  const done=()=>{MINE.push(r);st.last=folio;$("sendMsg").textContent="";$("send").disabled=false;st.sel=null;go(6)};
   $("send").disabled=true;
   if(!GAS){done();return}
   $("sendMsg").textContent="Guardando…";
@@ -1083,7 +1083,7 @@ const drawLive=()=>{
   if(VIVO.dep===st.rdep&&VIVO.prev){_ns.forEach((v,k)=>{if(v>VIVO.prev[k]){VIVO.hasta[k]=Date.now()+2500;_nueva=true}});if(S.n>VIVO.prevN)_nueva=true}
   VIVO.dep=st.rdep;VIVO.prev=_ns;VIVO.prevN=S.n;
   $("fishL").innerHTML=fishHTML(true,S);drawPareto(S);
-  if(_nueva){$("fishL").querySelector(".head").classList.add("nueva");clearTimeout(VIVO.tm);VIVO.tm=setTimeout(()=>{if(cur===5&&!$("sheet").classList.contains("on"))drawLive()},2600)}
+  if(_nueva){$("fishL").querySelector(".head").classList.add("nueva");clearTimeout(VIVO.tm);VIVO.tm=setTimeout(()=>{if(cur===6&&!$("sheet").classList.contains("on"))drawLive()},2600)}
   /* bloque 2: qué falló dentro del tema elegido */
   const i=st.sel,s=i!=null?S.t[i]:null;
   if(!s){$("detail").innerHTML=`<p class="q">¿Qué falló?</p><p class="hint" style="margin:0">Toque un tema del pescado para ver qué problema concreto se marcó.</p>`;$("consB").innerHTML=`<p class="q">¿Qué consecuencia tuvo?</p><p class="hint" style="margin:0">Primero elija un tema.</p>`;return}
@@ -1124,7 +1124,7 @@ document.addEventListener("pointerdown",e=>{if(e.pointerType==="touch"){const t=
 
 /* ---------- Lectura en vivo ---------- */
 let firma="";
-const cargar=()=>google.script.run.withSuccessHandler(d=>{if(!Array.isArray(d))return;const f=JSON.stringify(d);if(f===firma)return;firma=f;REMOTE=d;$("cnt").textContent=lista().length+" respuestas";$("cnt2").textContent=lista().length;if(cur===5&&!$("sheet").classList.contains("on"))drawLive()}).leer();
+const cargar=()=>google.script.run.withSuccessHandler(d=>{if(!Array.isArray(d))return;const f=JSON.stringify(d);if(f===firma)return;firma=f;REMOTE=d;$("cnt").textContent=lista().length+" respuestas";$("cnt2").textContent=lista().length;if(cur===6&&!$("sheet").classList.contains("on"))drawLive()}).leer();
 if(GAS){google.script.run.withSuccessHandler(showQR).urlApp();cargar();setInterval(cargar,20000)}
 else{$("qr").textContent="Aquí irá el QR";$("cnt").textContent=lista().length+" respuestas";$("cnt2").textContent=lista().length}
 /* ---------- Carga de trabajo por estación (pantalla 2) ---------- */
@@ -1245,7 +1245,7 @@ const accTabla=()=>{const o={cont:0,corr:1,prev:2},l=AC.list.slice().sort((a,b)=
   return `<p class="q">Tablero de compromisos</p><div style="overflow-x:auto"><table class="atab"><thead><tr><th>Acción</th><th>Responsable</th><th>Fecha límite</th><th>¿Qué se necesita?</th><th>Estado</th></tr></thead><tbody>`+l.map(a=>`<tr><td>${esc(a.texto)}</td><td>${esc(depTxt(a))}</td><td>${esc(a.plazo)}</td><td>${esc(a.necesita||"—")}</td><td>${AES[a.estado]}</td></tr>`).join("")+`</tbody></table></div>`};
 const drawAcc=()=>{
   accLeer().then(renderAcc);renderAcc();
-  clearInterval(AC.tm);AC.tm=setInterval(()=>{if(cur!==6){clearInterval(AC.tm);return}if(AC.form)return;accLeer().then(renderAcc)},20000);
+  clearInterval(AC.tm);AC.tm=setInterval(()=>{if(cur!==7){clearInterval(AC.tm);return}if(AC.form)return;accLeer().then(renderAcc)},20000);
 };
 const accLeer=()=>{
   if(AC.demo)return Promise.resolve();
@@ -1269,7 +1269,7 @@ const claveHTML=()=>AC.demo?`<span class="err">Modo de prueba:</span> las accion
     :AC.clave?`<span class="ok">✓ Edición activada.</span> Puede agregar acciones y cambiar su estado. <button class="mb" data-salir="1" type="button">Cerrar edición</button> ${AC.msg?`<span class="err">${esc(AC.msg)}</span>`:""}`
     :`<form data-clave="1"><b>Solo quien modera la sesión</b> <input type="password" name="c" autocomplete="off" placeholder="Clave del moderador" aria-label="Clave del moderador"><button class="btn" style="padding:8px 16px">Activar edición</button><span class="hint">Sin clave, se puede ver pero no cambiar.</span> ${AC.msg?`<span class="err">${esc(AC.msg)}</span>`:""}</form>`;
 const renderAcc=()=>{
-  if(cur!==6)return;
+  if(cur!==7)return;
   if(AC.demo&&!AC.sembrado){AC.sembrado=true;
     [["10.1","cont","Frecuencia Táctica Interdependencias","C5","Esta semana","Acordar un canal con Cruz Roja, Protección Civil y Policía",2],["10.2","corr","COE","CMOE","60 días","Espacio, mapa único y turnos de enlace",1]].forEach((x,i)=>AC.list.push({id:"s"+i,causa:x[0],tipo:x[1],texto:x[2],dep:x[3],plazo:x[4],necesita:x[5],estado:x[6]}))}
   $("aClave").innerHTML=claveHTML();
@@ -1280,7 +1280,7 @@ const renderAcc=()=>{
   $("aTabla").innerHTML=accTabla();
 };
 document.addEventListener("click",e=>{
-  if(cur!==6)return;const q=s=>e.target.closest(s);
+  if(cur!==7)return;const q=s=>e.target.closest(s);
   let b;
   if(b=q("[data-p]")){AC.paso=b.dataset.p;AC.form=null;renderAcc()}
   else if(b=q("[data-comp]")){AC.form="p"+b.dataset.comp;renderAcc();const i=$("aPasos").querySelector("input[name=p]");if(i)i.focus()}
@@ -1289,7 +1289,7 @@ document.addEventListener("click",e=>{
   else if(q("[data-salir]")){AC.clave="";try{sessionStorage.removeItem("clave_mando")}catch(x){}rerender()}
 });
 document.addEventListener("submit",e=>{
-  if(cur!==6)return;const f=e.target;
+  if(cur!==7)return;const f=e.target;
   if(f.matches("[data-clave]")){e.preventDefault();const v=f.c.value.trim();if(!v)return;AC.clave=v;try{sessionStorage.setItem("clave_mando",v)}catch(x){}AC.msg="";rerender()}
   else if(f.matches(".aform")){e.preventDefault();const o={tipoMsg:"accion",causa:"10."+f.dataset.pn,tipo:f.dataset.k,texto:f.q.value.trim(),dep:f.d.value,plazo:f.p.value.trim(),necesita:f.n.value.trim()};if(!o.texto||!o.plazo)return;AC.form=null;accEnviar(o).then(accTras).catch(()=>accTras(null))}
 });
